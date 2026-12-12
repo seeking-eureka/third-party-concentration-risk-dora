@@ -24,7 +24,7 @@ abstract: |
   assumptions — materially higher than the naive independent-vendor estimate.
   The gap between the two figures is the quantitative cost of treating
   concentration risk as a vendor-counting exercise.
-date: May 27, 2026
+date: May 7, 2026
 format:
   html:
     code-fold: true
@@ -767,12 +767,10 @@ The 100,000-trial simulation produces a full distribution of annual BIL outcomes
 
 ### Annual business interruption loss distribution
 
-::: {.callout-note icon=false}
-
+::: {.callout-note icon="false"}
 ## A primer on business interruption loss distributions
 
 A business interruption loss distribution maps the range of total financial losses an institution might absorb in a single year from ICT service disruptions. Rather than predicting one outcome, it displays thousands of simulated years as a curve — revealing not just what a typical year looks like, but how costly the worst 5% or 1% of years could be. For DORA purposes, the tail of this distribution is the relevant planning figure: it is the loss that capital buffers, operational resilience plans, and ICT-related insurance cover must address.
-
 :::
 
 ```{r}
@@ -832,12 +830,10 @@ ggplotly(p_bil, tooltip = c("x", "y", "fill")) |>
 
 ### Exceedance probability curve
 
-::: {.callout-note icon=false}
-
+::: {.callout-note icon="false"}
 ## A primer on exceedance probability curves
 
 An exceedance probability curve answers, for every euro threshold on the horizontal axis: what is the probability that annual loss exceeds that amount? The curve declines as the threshold rises. The gap between the VaR 95 and VaR 99 thresholds — visible as a flat stretch near the bottom of the curve — measures the additional exposure a firm accepts by planning only to the 95th percentile. For capital and insurance sizing, the VaR 99 is the more conservative and more appropriate anchor.
-
 :::
 
 ```{r}
@@ -875,8 +871,7 @@ ggplotly(p_exceed, tooltip = c("x", "y"))
 
 ### VaR summary table
 
-::: {.callout-note icon=false}
-
+::: {.callout-note icon="false"}
 ## A primer on Value at Risk (VaR 95 and VaR 99)
 
 Value at Risk answers a specific question: what is the maximum loss a firm should expect to absorb in a given period, at a given level of confidence? A VaR 95 of €1M means that in 95 out of 100 simulated years, annual losses will not exceed €1M. The remaining 5% of years — the tail — will exceed that threshold by some amount. VaR 99 raises the confidence level: losses will exceed the stated figure in only 1 out of 100 years.
@@ -884,7 +879,6 @@ Value at Risk answers a specific question: what is the maximum loss a firm shoul
 The difference between VaR 95 and VaR 99 is not a technicality. It represents the additional buffer a firm needs to survive the worst 1% of outcomes rather than the worst 5%. For ICT operational risk — where tail events are driven by rare, high-severity outages rather than frequent small losses — that gap can be substantial. A firm that sizes its resilience planning to the 95th percentile has implicitly accepted the losses that occur in the remaining 1 in 20 years as unplanned exposure.
 
 In this model, VaR figures are expressed in euros and computed over a one-year horizon. They represent the annual business interruption loss the firm should plan to absorb at the stated confidence level, given its current ICT dependency structure and the calibrated outage frequency and duration parameters.
-
 :::
 
 ```{r}
@@ -1093,7 +1087,7 @@ The VaR framing achieves what the Register of Information cannot: it puts ICT co
 
 **\[5\]** Microsoft Corporation. *Azure Service Health — Status History.* Accessed May 2026. <https://azure.status.microsoft/en-us/status/history/> Used for: Azure EU-region incident frequency and duration parameters.
 
-**\[6\]** Google Cloud. *Google Cloud Service Health — Incidents.*  Accessed May 2026. <https://status.cloud.google.com> Used for: GCP EU-region incident data.
+**\[6\]** Google Cloud. *Google Cloud Service Health — Incidents.* Accessed May 2026. <https://status.cloud.google.com> Used for: GCP EU-region incident data.
 
 **\[7\]** European Central Bank. *Oversight Report on Financial Market Infrastructures.* ECB, 2024. Accessed May 2026. <https://www.ecb.europa.eu/pub/fmi> Used for: Euroclear operational incident reconstruction (Tier B).
 
@@ -1103,7 +1097,7 @@ The VaR framing achieves what the Register of Information cannot: it puts ICT co
 
 **\[10\]** The Trade News. *European Trade Settlement Outage Resolved.* 27 February 2025. Accessed May 2026. <https://www.thetradenews.com> Used for: T2S A2A communication incident affecting Euroclear and Clearstream, February 2025.
 
----
+------------------------------------------------------------------------
 
 ## Session Information
 
@@ -1114,6 +1108,6 @@ The VaR framing achieves what the Register of Information cannot: it puts ICT co
 sessioninfo::session_info()
 ```
 
----
+------------------------------------------------------------------------
 
 *Rendered with [Quarto](https://quarto.org/). Analysis conducted in R using `tidyverse`, `igraph`, `tidygraph`, `ggraph`, `simmer`, `mc2d`, `copula`, `kableExtra`, `plotly`, `lubridate`, `patchwork`, `sessioninfo`.*

@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-- **Short description:** A network-based loss model that converts ICT third-party concentration risk from a regulatory disclosure exercise into a financially quantified Value-at-Risk figure for a mid-market EU asset manager, calibrated to the ESAs' November 2025 list of designated Critical ICT Third-Party Providers.
+- **Short description:** A network-based loss model that converts ICT third-party concentration risk from a regulatory disclosure exercise into a financially quantified Value-at-Risk figure for a mid-market EU asset manager, mapped against the ESAs' November 2025 list of designated Critical ICT Third-Party Providers.
 
 - **Description:** DORA Article 28 requires financial entities to assess concentration risk in their ICT third-party arrangements, but the regulation specifies the obligation, not the method. Most institutions discharge the requirement through the Register of Information — a structured disclosure — without producing a financial loss figure the board can use for capital, insurance, or contractual decisions. This project builds a frequency–severity Monte Carlo of a representative mid-market EU asset manager's ICT dependency graph, populates it with outage frequency and recovery time distributions drawn from public service-health histories of the ESAs' 19 designated Critical ICT Third-Party Providers (CTPPs), and produces an annualized business interruption loss distribution expressed in euros. The output reframes the Register of Information's concentration flags in the same unit of account as the firm's other risk exposures: a loss curve with VaR figures at the 95th and 99th percentiles, decomposed by failure mode and concentration cluster.
 
@@ -196,10 +196,10 @@ brand_palette <- c(
 
 ## 6. Visualization Rules
 
-- Default stack: `ggplot2` → `ggplotly()` → `plotly` direct (in that priority order).
+- Default stack: static `ggplot2`. Ask before using plotly.
 - `scale_fill_manual` / `scale_color_manual` applied throughout using `brand_palette`.
 - **Network graph:** `ggraph` with `tidygraph` for the dependency visualization. Layout: `layout = "sugiyama"` for the directed acyclic graph (firm at root, CTPPs as terminal nodes). Node color encodes CTPP designation tier (designated vs. non-designated dependency). Edge width encodes dependency criticality (critical-or-important function vs. non-CIF).
-- **Loss distributions:** `ggplot2` density plots wrapped in `ggplotly()`, consistent with ransomware project's sensitivity chart style.
+- **Loss distributions:** `ggplot2` static `ggplot2` density plots, consistent with ransomware project's sensitivity chart style.
 - **Concentration decomposition:** Horizontal bar chart (provider on y-axis, VaR contribution in euros on x-axis), `brand_highlight` fill for the top contributor, `brand_accent` for the remainder.
 - **Naive vs. correlated comparison:** Overlaid density plots using `brand_secondary` (naive/independent) and `brand_highlight` (correlated), matching the ransomware sensitivity chart's visual grammar.
 
@@ -242,7 +242,6 @@ kable(
 # --- Default libraries (all projects) ---
 library(kableExtra)   # Table formatting
 library(knitr)        # Document rendering
-library(plotly)       # Interactive chart wrapping
 library(scales)       # Axis and label formatting
 library(sessioninfo)  # Session provenance
 library(tidyverse)    # Data manipulation and ggplot2
@@ -319,7 +318,7 @@ service_category, ctpp_designated, notes
 | Cloud infrastructure | AWS (direct) | AWS | A |
 | Cloud infrastructure | Azure (direct) | Azure | A |
 | Order management / EMS | Trading SaaS vendor (runs on AWS) | AWS (sub-outsourced) | A |
-| Market data | Bloomberg (non-designated) | — | Non-CTPP |
+| Market data | Bloomberg (designated CTPP) | — | CTPP |
 | Settlement / custody | Direct Euroclear member | Euroclear | B |
 | Regulatory reporting | SaaS reporting platform (runs on Azure) | Azure (sub-outsourced) | A |
 | Network connectivity | Co-location at Equinix FR2 | Equinix | A |
@@ -446,7 +445,7 @@ All standards from the project template apply without modification. Project-spec
 ## Introduction
 
 A network-based VaR model that quantifies ICT third-party concentration risk under
-DORA Article 28, calibrated to the ESAs' 19 designated Critical ICT Third-Party
+DORA Article 28, mapped against the ESAs' 19 designated Critical ICT Third-Party
 Providers (November 2025).
 
 ## Overview
@@ -468,7 +467,7 @@ network VaR.
 - **Language:** R
 - **Framework:** [Quarto](https://quarto.org/)
 - **Primary Libraries:** tidyverse, igraph, tidygraph, ggraph, copula,
-  ggplot2, kableExtra, plotly
+  ggplot2, kableExtra
 - **Deployment / Output:** Self-contained HTML
 
 ## Repository Structure
@@ -505,7 +504,9 @@ Patrick Lefler — [LinkedIn](https://www.linkedin.com/in/patricklefler/) |
 
 `[2026-05-25]` — Data tier for Deutsche Telekom, Worldline, FIS, Fiserv, IBM, Oracle, Broadridge, and SIX Group: confirmed Tier B (manual reconstruction from SEC filings, ECB/Bundesbank oversight reports, trade press). These providers are outside the representative asset manager's dependency graph and are therefore excluded from the base-case simulation. They may be referenced in the DORA framework section when discussing the full 19-provider designation list.
 
-`[2026-05-25]` — Bloomberg and LSEG: confirmed absent from the November 2025 CTPP designation list. Include in the dependency network visualization as non-designated critical dependencies. Discuss the non-designation in the introduction or framework section as a substantive observation about the Register of Information's coverage. Do not calibrate outage loss from these providers in the base-case simulation.
+`[2026-05-25]` — SUPERSEDED (see 2026-12-12). Bloomberg and LSEG were recorded as absent from the CTPP list; this was wrong.
+
+`[2026-12-12]` — Correction: Bloomberg L.P. and LSEG Data and Risk Limited ARE on the ESAs list of 18 November 2025; SWIFT and Euroclear are NOT. SWIFT and Euroclear are modeled as critical financial-market infrastructures outside the CTPP regime. Designation flags are derived from `data/ctpp_list_2025-11-18.csv`.
 
 `[2026-05-25]` — Murex, Temenos, Finastra: confirmed exclusion from the outage simulation. Treat in a separate prose sub-section under Section 3.3 (DORA Framework) as correlated software vulnerability risk. No quantitative model for this sub-section.
 

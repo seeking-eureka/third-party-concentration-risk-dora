@@ -2,28 +2,6 @@
 title: "Operational Resilience: Quantifying Third-Party ICT Concentration Risk Under DORA"
 subtitle: "Translating the Register of Information into a Board-Level Loss Distribution"
 author: "Patrick Lefler"
-abstract: |
-  DORA Article 28 requires EU financial entities to assess ICT third-party
-  concentration risk, but the regulation specifies the obligation, not the method.
-  Most institutions discharge the requirement by completing the Register of
-  Information — a structured disclosure that counts vendors and flags
-  concentration — without producing a financial loss figure the board can use
-  for capital, insurance, or contractual decisions. The Register's implicit
-  assumption is that each vendor is an independent risk. That assumption is
-  structurally incorrect when sub-outsourcing chains collapse multiple vendor
-  entries to a shared underlying provider.
-
-  This project constructs a directed dependency graph for a representative
-  €35B AUM EU asset manager and shows that eight vendor entries in the Register
-  collapse to five independent failure domains — a 1.6× concentration ratio the
-  Register cannot express. A frequency–severity Monte Carlo simulation, calibrated to public
-  incident histories of the ESAs' 19 designated Critical ICT Third-Party
-  Providers (November 2025), produces an annualized business interruption
-  loss distribution in euros. The base-case results place the VaR 95 at
-  <b>€1.99M</b> and the VaR 99 at <b>€3.05M</b> under correlated failure
-  assumptions — materially higher than the naive independent-vendor estimate.
-  The gap between the two figures is the quantitative cost of treating
-  concentration risk as a vendor-counting exercise.
 date: May 7, 2026
 format:
   html:
@@ -138,7 +116,7 @@ ctpp_impact     <- read_csv("data/ctpp_impact.csv",      show_col_types = FALSE)
 
 Third-party ICT concentration risk sits at the intersection of two problems that EU financial regulators have spent the past three years trying to solve simultaneously. The first is systemic: a small number of cloud providers, financial messaging networks, and market infrastructure operators underpin the operational continuity of thousands of financial entities. When one of them fails, the failure is not isolated. It propagates across the firms that depend on it — often without those firms having a clear picture of how many layers of dependency separate them from the source of the disruption. The second problem is measurement: most firms manage this exposure through vendor inventories and concentration flags, tools designed for procurement governance rather than financial risk quantification. A flag that reads "high concentration in cloud infrastructure" carries no more financial precision than a ransomware label that reads "Critical."
 
-DORA (Digital Operational Resilience Act), which entered into force across the EU on 17 January 2025, imposes a direct obligation on financial entities to address both problems. DORA Article 28 requires assessment of concentration risk in ICT third-party arrangements. The European Supervisory Authorities' (ESAs) accompanying Register of Information framework — which requires entities to map their ICT service dependencies with full sub-outsourcing chain visibility — creates the data infrastructure the assessment requires. In November 2025, the Joint Oversight Committee (JOC) published the first official list of 19 designated Critical ICT Third-Party Providers (CTPPs), establishing the regulatory perimeter for mandatory oversight and the empirical anchor for any quantitative model of concentration risk.
+DORA (the Digital Operational Resilience Act, Regulation (EU) 2022/2554) entered into force on 16 January 2023 and has applied since 17 January 2025. It requires financial entities to manage ICT third-party risk: Article 28(3) requires a Register of Information, and Article 29 requires an assessment of ICT concentration risk, including sub-contracting chains. On 18 November 2025 the European Supervisory Authorities (ESAs) published the first list of 19 designated Critical ICT Third-Party Providers (CTPPs), which brings those providers under EU-level oversight.
 
 The Register of Information, however, is a disclosure artifact. It records what a firm's dependency graph looks like; it does not convert that structure into a loss estimate. The firm that files a Register showing eight critical vendor relationships has not answered the question a board needs answered: if the worst 1% of years occurs, how much does this dependency structure cost?
 
@@ -146,28 +124,28 @@ This project answers that question for a representative €35B AUM EU-domiciled 
 
 ## The DORA Concentration Risk Framework
 
-DORA's concentration risk requirements are spread across two instruments that must be read together. Article 28 of the regulation itself establishes the substantive obligation: financial entities must identify, assess, and manage concentration risk arising from their ICT third-party arrangements, including at the level of sub-contractors supporting critical or important functions (CIF). RTS 2025/532 on sub-outsourcing — one of the batch of regulatory technical standards adopted by the ESAs under DORA's mandates — specifies how that assessment must treat the chain of dependencies, not merely the first-tier vendor relationship.
+DORA's concentration risk requirements are spread across two instruments that must be read together. Article 29 of the Regulation sets the substantive obligation: before contracting, a financial entity must assess ICT concentration risk, and Article 29(2) extends that assessment to sub-contracting chains. Commission Delegated Regulation (EU) 2025/532 (the RTS on subcontracting) sets out what a financial entity must determine and assess when ICT services supporting critical or important functions (CIF) are subcontracted; its Article 3(1)(i) requires the Article 29 entity-level concentration assessment.
 
-The practical consequence of reading Article 28 together with RTS 2025/532 is that the Register of Information's Tier 1 view — the direct contractual relationships a firm has with its ICT vendors — is not sufficient for a complete concentration risk assessment. A firm that contracts with a SaaS order management vendor has one entry in its Register. If that vendor runs its entire infrastructure on AWS EU, the firm has an undisclosed second-order dependency on AWS. RTS 2025/532 requires firms to make that chain visible; the model in this project quantifies what becomes visible when they do.
+The practical consequence is that a first-tier list of vendors is not a complete concentration assessment. A firm that contracts with a SaaS order management vendor sees one vendor. If that vendor runs on a cloud provider the firm also uses directly, the two entries share a dependency that only the chain view shows.
 
 ```{r}
 #| label: tbl-dora-framework
 #| echo: true
 
 dora_framework <- tribble(
-  ~`DORA Requirement`,              ~`Instrument`,          ~`Model Representation`,
-  "Assess ICT concentration risk",   "Article 28(2)",
-    "Dependency graph with failure domain analysis; 5 domains from 8 vendors",
-  "Map sub-outsourcing chains",      "Article 28(3) + RTS 2025/532",
-    "Sub-outsourced edges in graph (TradeSaaS → AWS; RegReportSaaS → Azure)",
-  "Assess risk at chain level",      "RTS 2025/532 Article 4",
-    "Propagation layer: outage traverses full dependency path to FIRM node",
-  "Identify CIF dependencies",       "Article 3(22) + Article 28(2)",
-    "CIF flag on each edge; non-CIF services receive 25% BIL weight",
-  "Major incident reporting",        "Article 19 thresholds",
-    "Regulatory cost layer: incidents > 4h on CIF trigger REGULATORY_COST draw",
-  "CTPP designation scope",          "JOC Decision Nov 2025",
-    "19 designated CTPPs; model calibrated to in-scope asset manager subset"
+  ~`DORA Requirement`, ~`Instrument`, ~`Model Representation`,
+  "Keep a Register of Information", "Article 28(3)",
+    "Edge list of first-tier and sub-outsourced ICT dependencies",
+  "Assess ICT concentration risk", "Article 29(1)",
+    "Failure domain analysis of the dependency graph",
+  "Assess sub-contracting chains", "Article 29(2); Delegated Regulation (EU) 2025/532, Article 3(1)(i)",
+    "Sub-outsourced edges (TradeSaaS to AWS; RegReportSaaS to Azure) and outage propagation",
+  "Identify CIF dependencies", "Article 3(22)",
+    "CIF flag on each edge; non-CIF services carry 25% revenue weight",
+  "Classify major incidents", "Delegated Regulation (EU) 2024/1772, Articles 6 to 9",
+    "Materiality test applied to each simulated incident",
+  "Designate critical providers", "Article 31; ESAs list of 18 November 2025",
+    "Designation flags joined from the 19-entity list"
 )
 
 kable(
@@ -190,11 +168,11 @@ kable(
 
 ### The 19 Designated CTPPs
 
-The November 2025 JOC designation list covers providers across five service categories: cloud computing infrastructure, financial messaging, market data, core banking software, and payment processing. For the asset manager modeled here — a UCITS and AIF manager with no retail banking or payment processing operations — the in-scope subset is cloud infrastructure (AWS, Azure), financial messaging (SWIFT), and settlement infrastructure (Euroclear). Equinix, while not a cloud provider in the traditional sense, enters the model through the firm's co-location arrangement for direct market connectivity.
+The ESAs' list of 18 November 2025 names 19 providers across cloud computing, data centres, telecommunications, software, IT services and market data. Four of them appear in the firm's dependency graph: AWS, Microsoft (Azure), Equinix and Bloomberg. LSEG Data and Risk is also designated, but the modeled firm has no LSEG dependency.
 
-Three providers on the November 2025 list warrant specific comment for what they reveal about the Register's coverage gaps. Bloomberg and LSEG, which provide market data services to virtually every EU asset manager with trading operations, were not designated in the first JOC round. Their absence does not reflect an assessment that they present no concentration risk; it reflects the threshold mechanics of the designation process, which is calibrated primarily to payment system and banking infrastructure. A firm that reads the CTPP list as its full concentration risk perimeter has misread its dependency structure. Bloomberg appears in the firm's dependency graph in this model as a non-designated critical dependency — present in the Register, absent from the CTPP list, and excluded from the loss calibration on those grounds alone.
+SWIFT and Euroclear are **not** on the list. They are critical financial-market infrastructures outside the CTPP regime (Euroclear Bank is itself a financial entity, not an ICT third-party provider). The model keeps them because an outage at either would stop settlement activity, so the modeled perimeter is wider than the CTPP list. A firm that treats the list as its full concentration perimeter would miss both.
 
-Murex, Temenos, and Finastra — core trading and banking platforms serving large portions of the EU financial system — present a distinct concentration risk that the outage simulation in this project does not model. Their failure mode is not operational outage in the sense that AWS or SWIFT outages are; it is correlated software vulnerability. A zero-day exploit in Murex's MX.3 codebase affects every institution running that version simultaneously, regardless of whether Murex's own infrastructure is operational. That risk is systemic and structural, and it belongs in a different model. The omission here is documented rather than silent.
+Core banking and trading software, such as Murex, Temenos or Finastra, raises a different concentration risk: a software vulnerability that affects every institution running the same version, whether or not the vendor's own infrastructure is up. This outage model does not cover correlated software vulnerability; the omission is deliberate.
 
 ## The Dependency Network
 
@@ -288,12 +266,12 @@ A failure domain, as used in this model, is the set of firm-level services that 
 
 kable(
   failure_domains |>
-    select(domain_id, ctpps, services_at_risk, n_services, contains_cif) |>
+    select(domain_id, provider, services_at_risk, n_services, contains_cif) |>
     mutate(contains_cif = if_else(contains_cif, "Yes", "No")),
   format    = "html",
   digits    = 3,
-  caption   = "Table 2: Failure Domain Structure — 8 Vendor Entries, 5 Independent Domains. Each domain represents a set of firm services that fail together when the underlying CTPP experiences an outage. The AWS domain is the largest: an AWS outage impairs both the firm's direct cloud workloads and its TradeSaaS order management platform simultaneously — a correlation invisible in the Register of Information's Tier 1 view.",
-  col.names = c("Domain", "Underlying CTPP", "Services at Risk",
+  caption   = "Table 2: Failure domains. Each row is a set of first-tier dependencies that share an underlying provider.",
+  col.names = c("Domain", "Underlying provider", "Services at Risk",
                 "Services Affected", "Contains CIF")
 ) |>
   kable_styling(
@@ -1064,11 +1042,11 @@ The VaR framing achieves what the Register of Information cannot: it puts ICT co
 
 ## References
 
-**\[1\]** European Supervisory Authorities. *Designation of Critical ICT Third-Party Providers — First Batch Decision.* ESAs Joint Oversight Committee, 18 November 2025. Accessed May 2026. Used for: the list of 19 designated CTPPs forming the regulatory perimeter of the model.
+**\[1\]** European Supervisory Authorities (EBA, EIOPA, ESMA). *List of designated critical ICT third-party service providers*, 18 November 2025. <https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf> Used for: designation flags.
 
-**\[2\]** European Parliament and Council of the European Union. *Regulation (EU) 2022/2554 on Digital Operational Resilience for the Financial Sector (DORA).* Official Journal of the European Union, 27 December 2022. Accessed May 2026. Used for: Article 3(22) CIF definition; Article 19 major-incident thresholds; Article 28 concentration risk requirements.
+**\[2\]** European Parliament and Council of the European Union. *Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).* <https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng> Used for: Articles 3(22), 28, 29 and 31.
 
-**\[3\]** European Supervisory Authorities. *Commission Delegated Regulation (EU) 2025/532 — RTS on Sub-outsourcing.* Official Journal of the European Union, 2025. Accessed May 2026. Used for: sub-outsourcing chain visibility requirements; chain-level concentration assessment obligations.
+**\[3\]** European Commission. *Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).* <https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng> Used for: Article 3(1)(i).
 
 **\[4\]** Amazon Web Services. *AWS Service Health Dashboard RSS Feeds.* Accessed May 2026. <https://status.aws.amazon.com> Used for: EC2, RDS, S3, Lambda EU-region incident frequency calibration.
 

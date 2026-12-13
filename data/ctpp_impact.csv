@@ -1,8 +1,9 @@
-ctpp,impacted_service
+provider,impacted_service
 AWS,AWS
 AWS,TradeSaaS
 AZURE,AZURE
 AZURE,RegReportSaaS
+Bloomberg,Bloomberg
 EUROCLEAR,EUROCLEAR
 EQUINIX,EQUINIX
 SWIFT,SWIFT

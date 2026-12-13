@@ -1,6 +1,7 @@
-domain_id,ctpps,services_at_risk,n_ctpps,n_services,contains_cif
-1,AWS,"AWS, TradeSaaS",1,2,TRUE
-2,AZURE,"AZURE, RegReportSaaS",1,2,TRUE
-3,EQUINIX,EQUINIX,1,1,TRUE
-4,EUROCLEAR,EUROCLEAR,1,1,TRUE
-5,SWIFT,SWIFT,1,1,TRUE
+domain_id,contains_cif,provider,services_at_risk,n_services,n_cif
+1,TRUE,AWS,"AWS, TradeSaaS",2,2
+2,TRUE,AZURE,"AZURE, RegReportSaaS",2,1
+3,TRUE,Bloomberg,Bloomberg,1,1
+4,TRUE,EUROCLEAR,EUROCLEAR,1,1
+5,TRUE,EQUINIX,EQUINIX,1,1
+6,TRUE,SWIFT,SWIFT,1,1

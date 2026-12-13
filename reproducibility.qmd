@@ -34,6 +34,10 @@ repro_env_table(packages = c("tidyverse", "igraph", "ggraph")) |>
   house_table()
 ```
 
+**How to read the table.** Each row is one piece of software this page was built with, and its version. The “Packages” row says whether the installed add-ons match the project’s recorded list (renv.lock).
+
+**What the table tells you.** If your versions match these and the packages are in sync, rebuilding on the same kind of computer should give the same numbers. Differences here are the first place to look if yours differ.
+
 ## Pipeline {#pipeline}
 
 | Script | What it does | Main outputs |
@@ -59,8 +63,6 @@ The files below are compiled inputs. The incident records were collected by hand
 | `euroclear_incidents.csv`, `clearstream_incidents.csv` | [ECB post-mortem](https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf) and press | 2026-05-26 | Euroclear rate and duration |
 | `sap_incidents.csv`, `salesforce_incidents.csv` | Vendor status pages | 2026-05-26 | Listed only; not modeled |
 
-The checksums identify the exact files used in this render.
-
 ```{r}
 #| label: data-checksums
 #| echo: false
@@ -79,6 +81,10 @@ tibble(
   house_table()
 ```
 
+**How to read the table.** Each row is one input file, its size in kilobytes and its MD5 checksum, a fingerprint that changes if anything in the file changes.
+
+**What the table tells you.** A matching fingerprint means your copy is the file used in this render. It says nothing about whether the data in it are correct or complete.
+
 ## Parameters and seeds {#parameters}
 
 All inputs are in `data/parameters.csv`, each labelled empirical, derived, regulatory or structured (an assumption); the [Method page](method.qmd#parameter-table) shows them with sources. The observation window ends on `r format(as_of_date(params), "%e %B %Y")`, and `r comma(p[["MC_TRIALS"]])` years are simulated. Every random stream is seeded from `MC_SEED` (`r p[["MC_SEED"]]`), one stream per provider, variable and incident number (`stream()` in `R/model.R`), so scenarios share random numbers and results do not depend on the order of execution.
@@ -96,7 +102,7 @@ cat("```csv\n", paste(readLines("data/parameters.csv"), collapse = "\n"), "\n```
 
 ## Tests {#tests}
 
-Core functions are covered by `testthat` tests in `tests/`. Run them with `Rscript tests/testthat.R`. The table shows the result of running them during this render.
+Core functions are covered by `testthat` tests in `tests/`. Run them with `Rscript tests/testthat.R`.
 
 ```{r}
 #| label: tests
@@ -113,6 +119,10 @@ test_res |>
   rename(`Test file` = file) |>
   house_table()
 ```
+
+**How to read the table.** Each row is a file of automated checks on the core calculations. “Tests” counts the checks by topic, “Expectations” the individual conditions tested, and the last three columns how many did not pass cleanly.
+
+**What the table tells you.** In this render, `r sum(test_res$nb) - sum(test_res$failed)` of `r sum(test_res$nb)` conditions passed, with `r sum(test_res$failed)` failures. Passing shows the code does what the tests expect, not that the model’s assumptions are right.
 
 ## Refreshing the data {#refresh}
 

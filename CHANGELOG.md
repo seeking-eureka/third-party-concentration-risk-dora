@@ -67,4 +67,8 @@ Fix-list task IDs from the 2026-12-12 critical review.
 - Added the sidebar layout, logo, favicon, standard footer and `theme.scss`; renamed `LICENSE.md` to `LICENSE`.
 - Shared code moved to `R/00_setup.R` and `R/01_analysis.R`. No `freeze` or cache.
 - Restored the correction notice in `INSTRUCTIONS.md`, which an earlier edit had removed by mistake.
-- Reader notes under tables and plots are not yet added.
+
+## Reader notes
+- Added "How to read" and "What it tells you" notes under the 17 code-generated tables and plots. Hand-typed tables have none.
+- Removed the two primer callouts on Results, shortened captions and moved overlapping commentary into the notes.
+- Removed the "Lost revenue" and "Incident handling" columns from the loss summary table; the percentage table carries the split.

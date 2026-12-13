@@ -290,6 +290,8 @@ Table&nbsp;1: DORA Concentration Risk Requirements and Model Representation
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one DORA obligation. The first column says what the firm must do, the second where that requirement is written, and the third how this model represents it.</p>
+<p><strong>What the table tells you.</strong> Every obligation listed has a counterpart in the model. Sub-contracting chains matter most here: a vendor list alone would not show that two vendors rest on cloud providers the firm also uses. This mapping is the author’s reading, not a compliance assessment.</p>
 </section>
 <section id="the-19-designated-ctpps" class="level2">
 <h2 class="anchored" data-anchor-id="the-19-designated-ctpps">The 19 Designated CTPPs</h2>
@@ -300,7 +302,6 @@ Table&nbsp;1: DORA Concentration Risk Requirements and Model Representation
 <section id="the-dependency-network" class="level2">
 <h2 class="anchored" data-anchor-id="the-dependency-network">The Dependency Network</h2>
 <p>The modeled firm manages UCITS and alternative investment funds. It is a direct Euroclear participant and a SWIFT participant, co-locates network equipment at Equinix FR2, runs its main workloads on AWS, uses Azure for identity, and takes market data from Bloomberg. Two vendors depend on a cloud provider underneath: a trading platform on AWS and a regulatory reporting platform on Azure. Both sub-outsourced links are illustrative.</p>
-<p>Edges point from the dependent node to the dependency. To find what an outage takes down, the model follows the edges backwards from the provider.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -339,20 +340,22 @@ Table&nbsp;1: DORA Concentration Risk Requirements and Model Representation
 <div id="fig-dependency-network" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dependency-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="network_files/figure-html/fig-dependency-network-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: ICT dependency graph. Arrows point from the dependent node to the dependency. Dashed arrows are sub-outsourced links."><img src="network_files/figure-html/fig-dependency-network-1.png" class="img-fluid figure-img" width="960"></a>
+<a href="network_files/figure-html/fig-dependency-network-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: The firm’s ICT dependency graph."><img src="network_files/figure-html/fig-dependency-network-1.png" class="img-fluid figure-img" width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dependency-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: ICT dependency graph. Arrows point from the dependent node to the dependency. Dashed arrows are sub-outsourced links.
+Figure&nbsp;1: The firm’s ICT dependency graph.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p><strong>How to read the plot.</strong> Each circle is the firm or a provider, colored by its regulatory status (CTPP means designated critical by EU supervisors). Arrows point to what something depends on: solid for direct contracts, dashed for sub-contracted links. Blue supports a critical or important function (CIF), grey does not. To see what an outage takes down, follow arrows backwards.</p>
+<p><strong>What the plot tells you.</strong> AWS and Azure each carry two routes into the firm: one direct and one through a software vendor. A problem at either therefore reaches more than one service. Both vendor links are illustrative.</p>
 </section>
 <section id="failure-domain-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="failure-domain-analysis">Failure Domain Analysis</h2>
-<p>A failure domain is a set of first-tier dependencies that share an underlying provider. Counting all 8 first-tier dependencies of the firm gives 6 domains, a ratio of 1.33.</p>
-<p>A count treats all domains alike, so the model also computes a Herfindahl-Hirschman index (HHI, the sum of squared shares, where higher means more concentrated). By number of CIF services, the index is 0.184 across domains against 0.143 if every vendor were separate. By expected loss, taken from the <a href="./results.html">simulation</a>, it is 0.270.</p>
+<p>A failure domain is a set of first-tier dependencies that share an underlying provider.</p>
+<p>Counting domains treats them all alike, so the model also computes a Herfindahl-Hirschman index (HHI, the sum of squared shares, where higher means more concentrated). By number of CIF services, the index is 0.184 across domains against 0.143 if every vendor were separate. By expected loss, taken from the <a href="./results.html">simulation</a>, it is 0.270.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -438,6 +441,8 @@ Table&nbsp;2: Failure domains, derived from the dependency graph.
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is a failure domain: the services that would go down together if the underlying provider failed. The count columns show how many services it holds and how many support a critical or important function (CIF).</p>
+<p><strong>What the table tells you.</strong> The firm’s 8 direct dependencies reduce to 6 domains, a ratio of 1.33. Only AWS and Azure sit under two services; the AWS domain has two critical ones. A count does not show how likely or costly each failure is.</p>
 
 
 <!-- -->
@@ -964,74 +969,84 @@ Table&nbsp;2: Failure domains, derived from the dependency graph.
 <span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">3</span>, <span class="at">width =</span> <span class="st">"52%"</span>)</span>
 <span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## The 19 Designated CTPPs</span></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one DORA obligation. The first column says what the firm must do, the second where that requirement is written, and the third how this model represents it.</span>
 <span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>The ESAs' list of 18 November 2025 names 19 providers across cloud computing, data centres, telecommunications, software, IT services and market data. Four of them appear in the firm's dependency graph: AWS, Microsoft (Azure), Equinix and Bloomberg. LSEG Data and Risk is also designated, but the modeled firm has no LSEG dependency.</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** Every obligation listed has a counterpart in the model. Sub-contracting chains matter most here: a vendor list alone would not show that two vendors rest on cloud providers the firm also uses. This mapping is the author’s reading, not a compliance assessment.</span>
 <span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>SWIFT and Euroclear are **not** on the list. They are critical financial-market infrastructures outside the CTPP regime (Euroclear Bank is itself a financial entity, not an ICT third-party provider). The model keeps them because an outage at either would stop settlement activity, so the modeled perimeter is wider than the CTPP list. A firm that treats the list as its full concentration perimeter would miss both.</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a><span class="fu">## The 19 Designated CTPPs</span></span>
 <span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>Core banking and trading software, such as Murex, Temenos or Finastra, raises a different concentration risk: a software vulnerability that affects every institution running the same version, whether or not the vendor's own infrastructure is up. This outage model does not cover correlated software vulnerability; the omission is deliberate.</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>The ESAs' list of 18 November 2025 names 19 providers across cloud computing, data centres, telecommunications, software, IT services and market data. Four of them appear in the firm's dependency graph: AWS, Microsoft (Azure), Equinix and Bloomberg. LSEG Data and Risk is also designated, but the modeled firm has no LSEG dependency.</span>
 <span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Dependency Network</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>SWIFT and Euroclear are **not** on the list. They are critical financial-market infrastructures outside the CTPP regime (Euroclear Bank is itself a financial entity, not an ICT third-party provider). The model keeps them because an outage at either would stop settlement activity, so the modeled perimeter is wider than the CTPP list. A firm that treats the list as its full concentration perimeter would miss both.</span>
 <span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>The modeled firm manages UCITS and alternative investment funds. It is a direct Euroclear participant and a SWIFT participant, co-locates network equipment at Equinix FR2, runs its main workloads on AWS, uses Azure for identity, and takes market data from Bloomberg. Two vendors depend on a cloud provider underneath: a trading platform on AWS and a regulatory reporting platform on Azure. Both sub-outsourced links are illustrative.</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>Core banking and trading software, such as Murex, Temenos or Finastra, raises a different concentration risk: a software vulnerability that affects every institution running the same version, whether or not the vendor's own infrastructure is up. This outage model does not cover correlated software vulnerability; the omission is deliberate.</span>
 <span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a>Edges point from the dependent node to the dependency. To find what an outage takes down, the model follows the edges backwards from the provider.</span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Dependency Network</span></span>
 <span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-dependency-network</span></span>
-<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "ICT dependency graph. Arrows point from the dependent node to the dependency. Dashed arrows are sub-outsourced links."</span></span>
-<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 7</span></span>
-<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(p[[<span class="st">"MC_SEED"</span>]])</span>
-<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>roles <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">firm =</span> <span class="st">"Modeled firm"</span>, <span class="at">ctpp =</span> <span class="st">"Designated CTPP"</span>,</span>
-<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a>  <span class="at">fmi =</span> <span class="st">"Critical infrastructure, not a CTPP"</span>, <span class="at">vendor =</span> <span class="st">"Other vendor"</span>)</span>
-<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>g_tidy <span class="ot">&lt;-</span> <span class="fu">as_tbl_graph</span>(g) <span class="sc">|&gt;</span></span>
-<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(nodes) <span class="sc">|&gt;</span></span>
-<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">role =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
-<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a>    node_type <span class="sc">==</span> <span class="st">"firm"</span> <span class="sc">~</span> roles[[<span class="st">"firm"</span>]],</span>
-<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>    ctpp_designated <span class="sc">~</span> roles[[<span class="st">"ctpp"</span>]],</span>
-<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>    critical_fmi <span class="sc">~</span> roles[[<span class="st">"fmi"</span>]],</span>
-<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default =</span> roles[[<span class="st">"vendor"</span>]]</span>
-<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>  ), <span class="at">levels =</span> roles)) <span class="sc">|&gt;</span></span>
-<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(edges) <span class="sc">|&gt;</span></span>
-<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>    <span class="at">criticality_label =</span> <span class="fu">if_else</span>(criticality <span class="sc">==</span> <span class="st">"CIF"</span>, <span class="st">"CIF"</span>, <span class="st">"Non-CIF"</span>),</span>
-<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>    <span class="at">link =</span> <span class="fu">if_else</span>(edge_type <span class="sc">==</span> <span class="st">"sub_outsourced"</span>, <span class="st">"Sub-outsourced"</span>, <span class="st">"Direct"</span>)</span>
-<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a><span class="fu">ggraph</span>(g_tidy, <span class="at">layout =</span> <span class="st">"sugiyama"</span>) <span class="sc">+</span></span>
-<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_edge_link</span>(<span class="fu">aes</span>(<span class="at">color =</span> criticality_label, <span class="at">linetype =</span> link),</span>
-<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a>    <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="dv">3</span>, <span class="st">"mm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>),</span>
-<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>    <span class="at">end_cap =</span> <span class="fu">circle</span>(<span class="dv">14</span>, <span class="st">"mm"</span>), <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
-<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_node_point</span>(<span class="fu">aes</span>(<span class="at">fill =</span> role), <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">size =</span> <span class="dv">9</span>) <span class="sc">+</span></span>
-<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_node_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> name), <span class="at">nudge_y =</span> <span class="fl">0.17</span>, <span class="at">size =</span> <span class="fl">3.4</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">fill =</span> <span class="st">"#FEFEFA"</span>) <span class="sc">+</span></span>
-<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(<span class="st">"#D9D9D9"</span>, <span class="st">"#003366"</span>, <span class="st">"#B8860B"</span>, <span class="st">"#4169E1"</span>), roles), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_edge_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">CIF =</span> <span class="st">"#4169E1"</span>, <span class="st">`</span><span class="at">Non-CIF</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#AAAAAA"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_edge_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Direct =</span> <span class="st">"solid"</span>, <span class="st">`</span><span class="at">Sub-outsourced</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"dashed"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span></span>
-<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>, <span class="at">legend.box =</span> <span class="st">"vertical"</span>,</span>
-<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"#FEFEFA"</span>, <span class="at">color =</span> <span class="cn">NA</span>))</span>
-<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a><span class="fu">## Failure Domain Analysis</span></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a>The modeled firm manages UCITS and alternative investment funds. It is a direct Euroclear participant and a SWIFT participant, co-locates network equipment at Equinix FR2, runs its main workloads on AWS, uses Azure for identity, and takes market data from Bloomberg. Two vendors depend on a cloud provider underneath: a trading platform on AWS and a regulatory reporting platform on Azure. Both sub-outsourced links are illustrative.</span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-dependency-network</span></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "The firm's ICT dependency graph."</span></span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 7</span></span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(p[[<span class="st">"MC_SEED"</span>]])</span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>roles <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">firm =</span> <span class="st">"Modeled firm"</span>, <span class="at">ctpp =</span> <span class="st">"Designated CTPP"</span>,</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>  <span class="at">fmi =</span> <span class="st">"Critical infrastructure, not a CTPP"</span>, <span class="at">vendor =</span> <span class="st">"Other vendor"</span>)</span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>g_tidy <span class="ot">&lt;-</span> <span class="fu">as_tbl_graph</span>(g) <span class="sc">|&gt;</span></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(nodes) <span class="sc">|&gt;</span></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">role =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>    node_type <span class="sc">==</span> <span class="st">"firm"</span> <span class="sc">~</span> roles[[<span class="st">"firm"</span>]],</span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>    ctpp_designated <span class="sc">~</span> roles[[<span class="st">"ctpp"</span>]],</span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>    critical_fmi <span class="sc">~</span> roles[[<span class="st">"fmi"</span>]],</span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default =</span> roles[[<span class="st">"vendor"</span>]]</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>  ), <span class="at">levels =</span> roles)) <span class="sc">|&gt;</span></span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>  <span class="fu">activate</span>(edges) <span class="sc">|&gt;</span></span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>    <span class="at">criticality_label =</span> <span class="fu">if_else</span>(criticality <span class="sc">==</span> <span class="st">"CIF"</span>, <span class="st">"CIF"</span>, <span class="st">"Non-CIF"</span>),</span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a>    <span class="at">link =</span> <span class="fu">if_else</span>(edge_type <span class="sc">==</span> <span class="st">"sub_outsourced"</span>, <span class="st">"Sub-outsourced"</span>, <span class="st">"Direct"</span>)</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a><span class="fu">ggraph</span>(g_tidy, <span class="at">layout =</span> <span class="st">"sugiyama"</span>) <span class="sc">+</span></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_edge_link</span>(<span class="fu">aes</span>(<span class="at">color =</span> criticality_label, <span class="at">linetype =</span> link),</span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>    <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="dv">3</span>, <span class="st">"mm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>),</span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>    <span class="at">end_cap =</span> <span class="fu">circle</span>(<span class="dv">14</span>, <span class="st">"mm"</span>), <span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_node_point</span>(<span class="fu">aes</span>(<span class="at">fill =</span> role), <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">size =</span> <span class="dv">9</span>) <span class="sc">+</span></span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_node_label</span>(<span class="fu">aes</span>(<span class="at">label =</span> name), <span class="at">nudge_y =</span> <span class="fl">0.17</span>, <span class="at">size =</span> <span class="fl">3.4</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">fill =</span> <span class="st">"#FEFEFA"</span>) <span class="sc">+</span></span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(<span class="st">"#D9D9D9"</span>, <span class="st">"#003366"</span>, <span class="st">"#B8860B"</span>, <span class="st">"#4169E1"</span>), roles), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_edge_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">CIF =</span> <span class="st">"#4169E1"</span>, <span class="st">`</span><span class="at">Non-CIF</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#AAAAAA"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_edge_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Direct =</span> <span class="st">"solid"</span>, <span class="st">`</span><span class="at">Sub-outsourced</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"dashed"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span></span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>, <span class="at">legend.box =</span> <span class="st">"vertical"</span>,</span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"#FEFEFA"</span>, <span class="at">color =</span> <span class="cn">NA</span>))</span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a>A failure domain is a set of first-tier dependencies that share an underlying provider. Counting all <span class="in">`r n_first`</span> first-tier dependencies of the firm gives <span class="in">`r n_domains`</span> domains, a ratio of <span class="in">`r sprintf("%.2f", n_first / n_domains)`</span>.</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** Each circle is the firm or a provider, colored by its regulatory status (CTPP means designated critical by EU supervisors). Arrows point to what something depends on: solid for direct contracts, dashed for sub-contracted links. Blue supports a critical or important function (CIF), grey does not. To see what an outage takes down, follow arrows backwards.</span>
 <span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>A count treats all domains alike, so the model also computes a Herfindahl-Hirschman index (HHI, the sum of squared shares, where higher means more concentrated). By number of CIF services, the index is <span class="in">`r sprintf("%.3f", hhi_domains)`</span> across domains against <span class="in">`r sprintf("%.3f", hhi_register)`</span> if every vendor were separate. By expected loss, taken from the <span class="co">[</span><span class="ot">simulation</span><span class="co">](results.qmd)</span>, it is <span class="in">`r sprintf("%.3f", hhi_loss)`</span>.</span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** AWS and Azure each carry two routes into the firm: one direct and one through a software vendor. A problem at either therefore reaches more than one service. Both vendor links are illustrative.</span>
 <span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-failure-domains</span></span>
-<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a>failure_domains <span class="sc">|&gt;</span></span>
-<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contains_cif =</span> <span class="fu">if_else</span>(contains_cif, <span class="st">"Yes"</span>, <span class="st">"No"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(domain_id, provider, services_at_risk, n_services, n_cif, contains_cif) <span class="sc">|&gt;</span></span>
-<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
-<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Domain"</span>, <span class="st">"Underlying provider"</span>, <span class="st">"Services at risk"</span>, <span class="st">"Services"</span>, <span class="st">"CIF services"</span>, <span class="st">"Contains CIF"</span>),</span>
-<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Failure domains, derived from the dependency graph."</span></span>
-<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a><span class="fu">## Failure Domain Analysis</span></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>A failure domain is a set of first-tier dependencies that share an underlying provider.</span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>Counting domains treats them all alike, so the model also computes a Herfindahl-Hirschman index (HHI, the sum of squared shares, where higher means more concentrated). By number of CIF services, the index is <span class="in">`r sprintf("%.3f", hhi_domains)`</span> across domains against <span class="in">`r sprintf("%.3f", hhi_register)`</span> if every vendor were separate. By expected loss, taken from the <span class="co">[</span><span class="ot">simulation</span><span class="co">](results.qmd)</span>, it is <span class="in">`r sprintf("%.3f", hhi_loss)`</span>.</span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-failure-domains</span></span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a>failure_domains <span class="sc">|&gt;</span></span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contains_cif =</span> <span class="fu">if_else</span>(contains_cif, <span class="st">"Yes"</span>, <span class="st">"No"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(domain_id, provider, services_at_risk, n_services, n_cif, contains_cif) <span class="sc">|&gt;</span></span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Domain"</span>, <span class="st">"Underlying provider"</span>, <span class="st">"Services at risk"</span>, <span class="st">"Services"</span>, <span class="st">"CIF services"</span>, <span class="st">"Contains CIF"</span>),</span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Failure domains, derived from the dependency graph."</span></span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is a failure domain: the services that would go down together if the underlying provider failed. The count columns show how many services it holds and how many support a critical or important function (CIF).</span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** The firm’s <span class="in">`r n_first`</span> direct dependencies reduce to <span class="in">`r n_domains`</span> domains, a ratio of <span class="in">`r sprintf("%.2f", n_first / n_domains)`</span>. Only AWS and Azure sit under two services; the AWS domain has two critical ones. A count does not show how likely or costly each failure is.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

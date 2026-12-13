@@ -239,7 +239,7 @@ window.Quarto = {
 <section id="incident-data" class="level3">
 <h3 class="anchored" data-anchor-id="incident-data">Incident data</h3>
 <p>The observation window is the 36 months before 7 May 2026. An incident counts only if it is a partial or full outage (degraded service is excluded), affects the EU (an EU region or facility, or a global service), and can be traced to an incident-specific source. Rows that fail the last test remain in the data files, marked as excluded.</p>
-<p>This rule leaves very little evidence. None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.</p>
+<p>None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -259,12 +259,12 @@ window.Quarto = {
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    }),</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">Basis =</span> <span class="fu">coalesce</span>(basis[provider], <span class="st">"Not modeled"</span>)</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-incident-data" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-incident-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures.
+Table&nbsp;1: Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv.
 </figcaption>
 <div aria-describedby="tbl-incident-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -379,6 +379,8 @@ Table&nbsp;1: Incidents in the window and the annual outage rate used. Source: d
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is a provider. Tier A publishes a status feed; tier B records come from public disclosures. “Listed” counts rows collected and “Qualifying” those passing the inclusion rule. Rates are outages per year; the interval shows the range the observed data allow.</p>
+<p><strong>What the table tells you.</strong> Across AWS, Azure, Equinix, SWIFT and Euroclear, only 2 incidents qualify, so the evidence is very thin. The Azure and Equinix rates used are assumptions, not observations, and even the SWIFT and Euroclear intervals are very wide.</p>
 <p>The AWS rate uses a Gamma-Poisson posterior with a Jeffreys prior: (events + 0.5) / 3 years, or 0.167 with no events. Zero events in three years still allows a rate of about 1.0 per year at 95% one-sided confidence, so the sensitivity range extends to 1.0. Bloomberg has no collected incident data and is set by assumption.</p>
 </section>
 <section id="parameter-table" class="level3">
@@ -396,13 +398,13 @@ Table&nbsp;1: Incidents in the window and the annual outage rate used. Source: d
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(parameter_id, description, value, range, data_tier, source_citation, uncertainty_note) <span class="sc">|&gt;</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Parameter"</span>, <span class="st">"Description"</span>, <span class="st">"Value"</span>, <span class="st">"Tested range"</span>, <span class="st">"Basis"</span>, <span class="st">"Source"</span>, <span class="st">"Note"</span>),</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis on the Results page."</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"All model inputs, from data/parameters.csv."</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-parameters" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2: All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis on the Results page.
+Table&nbsp;2: All model inputs, from data/parameters.csv.
 </figcaption>
 <div aria-describedby="tbl-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -867,6 +869,8 @@ Table&nbsp;2: All model inputs, from data/parameters.csv. Empirical and derived 
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one model input, with its value and, where tested, the low and high values tried on the <a href="./results.html#sensitivity-analysis">Results page</a>. “Basis” shows where it comes from: empirical or derived (from incident data), regulatory (set in law) or structured (assumed). Empirical and derived values are recalculated at each render.</p>
+<p><strong>What the table tells you.</strong> 42 of the 49 inputs are assumptions or modeling choices. Treat results as the consequences of these values, and replace them with firm data where you can.</p>
 <p>Outage duration is log-normal. With a median <span class="math inline">\(P_{50}\)</span> and 90th percentile <span class="math inline">\(P_{90}\)</span>, <span class="math inline">\(\mu = \ln P_{50}\)</span> and <span class="math inline">\(\sigma = (\ln P_{90} - \ln P_{50}) / z_{90}\)</span>, where <span class="math inline">\(z_{90} \approx 1.282\)</span>. A floor of 0.3 on <span class="math inline">\(\sigma\)</span> prevents near-fixed durations. Euroclear has one observation, so its <span class="math inline">\(\sigma\)</span> is set directly.</p>
 </section>
 </section>
@@ -879,7 +883,6 @@ Table&nbsp;2: All model inputs, from data/parameters.csv. Empirical and derived 
 <section id="frequency" class="level3">
 <h3 class="anchored" data-anchor-id="frequency">Frequency</h3>
 <p>Each provider’s number of outages in a year is Poisson. AWS, Azure and Equinix are linked by a Gaussian copula with latent correlation 0.35, and SWIFT and Euroclear by one with 0.4. Both values are assumptions; no data here can calibrate them. The co-location at FR2 is the firm’s own and does not make AWS and Azure depend on Equinix.</p>
-<p>The latent correlation is not the correlation between incident counts, which is much weaker at these low rates.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -891,12 +894,12 @@ Table&nbsp;2: All model inputs, from data/parameters.csv. Empirical and derived 
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SWIFT and Euroclear counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"SWIFT_LAMBDA"</span>]], <span class="at">lambda_b =</span> p[[<span class="st">"EUROCLEAR_LAMBDA"</span>]], <span class="at">p =</span> p)</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Correlation of annual incident counts implied by each latent correlation, at the rates used."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Incident-count correlation implied by each latent correlation."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-induced-correlation" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-induced-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;3: Correlation of annual incident counts implied by each latent correlation, at the rates used.
+Table&nbsp;3: Incident-count correlation implied by each latent correlation.
 </figcaption>
 <div aria-describedby="tbl-induced-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -936,6 +939,8 @@ Table&nbsp;3: Correlation of annual incident counts implied by each latent corre
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is one setting of the latent correlation, a dial inside the model that links providers’ outages (0 means independent). The other columns show how strongly the yearly incident counts of each pair then move together, on a scale where 1 is lockstep.</p>
+<p><strong>What the table tells you.</strong> The dial overstates the visible link: at the base settings, outages are rare enough that the counts move together noticeably less than the setting suggests. No data here can say which setting is right.</p>
 </section>
 <section id="propagation-and-revenue" class="level3">
 <h3 class="anchored" data-anchor-id="propagation-and-revenue">Propagation and revenue</h3>
@@ -1455,7 +1460,7 @@ Table&nbsp;3: Correlation of annual incident counts implied by each latent corre
 <span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>The observation window is the 36 months before <span class="in">`r format(as_of_date(params), "%e %B %Y")`</span>. An incident counts only if it is a partial or full outage (degraded service is excluded), affects the EU (an EU region or facility, or a global service), and can be traced to an incident-specific source. Rows that fail the last test remain in the data files, marked as excluded.</span>
 <span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>This rule leaves very little evidence. None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.</span>
 <span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-incident-data</span></span>
@@ -1476,94 +1481,104 @@ Table&nbsp;3: Correlation of annual incident counts implied by each latent corre
 <span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    }),</span>
 <span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">Basis =</span> <span class="fu">coalesce</span>(basis[provider], <span class="st">"Not modeled"</span>)</span>
 <span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures."</span>)</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv."</span>)</span>
 <span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>The AWS rate uses a Gamma-Poisson posterior with a Jeffreys prior: (events + 0.5) / 3 years, or <span class="in">`r sprintf("%.3f", p[["AWS_LAMBDA"]])`</span> with no events. Zero events in three years still allows a rate of about <span class="in">`r sprintf("%.1f", stats::qgamma(0.95, 1, 3))`</span> per year at 95% one-sided confidence, so the sensitivity range extends to 1.0. Bloomberg has no collected incident data and is set by assumption.</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is a provider. Tier A publishes a status feed; tier B records come from public disclosures. “Listed” counts rows collected and “Qualifying” those passing the inclusion rule. Rates are outages per year; the interval shows the range the observed data allow.</span>
 <span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="fu">### Parameter table</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** Across AWS, Azure, Equinix, SWIFT and Euroclear, only <span class="in">`r sum(stats$n[stats$provider %in% c("AWS", "Azure", "Equinix", "SWIFT", "Euroclear")])`</span> incidents qualify, so the evidence is very thin. The Azure and Equinix rates used are assumptions, not observations, and even the SWIFT and Euroclear intervals are very wide.</span>
 <span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-parameters</span></span>
-<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>params <span class="sc">|&gt;</span></span>
-<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">map_chr</span>(value_numeric, \(x) <span class="fu">format</span>(<span class="fu">signif</span>(x, <span class="dv">8</span>), <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>)),</span>
-<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">if_else</span>(parameter_id <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"AS_OF_DATE"</span>, <span class="st">"MC_SEED"</span>), <span class="fu">as.character</span>(value_numeric), value),</span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">range =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>(low), <span class="st">""</span>, <span class="fu">paste</span>(<span class="fu">format</span>(low, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>), <span class="st">"to"</span>, <span class="fu">format</span>(high, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">uncertainty_note =</span> <span class="fu">coalesce</span>(uncertainty_note, <span class="st">""</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(parameter_id, description, value, range, data_tier, source_citation, uncertainty_note) <span class="sc">|&gt;</span></span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
-<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Parameter"</span>, <span class="st">"Description"</span>, <span class="st">"Value"</span>, <span class="st">"Tested range"</span>, <span class="st">"Basis"</span>, <span class="st">"Source"</span>, <span class="st">"Note"</span>),</span>
-<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis on the Results page."</span></span>
-<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>Outage duration is log-normal. With a median $P_{50}$ and 90th percentile $P_{90}$, $\mu = \ln P_{50}$ and $\sigma = (\ln P_{90} - \ln P_{50}) / z_{90}$, where $z_{90} \approx 1.282$. A floor of <span class="in">`r p[["SIGMA_FLOOR"]]`</span> on $\sigma$ prevents near-fixed durations. Euroclear has one observation, so its $\sigma$ is set directly.</span>
-<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Loss Model</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>The AWS rate uses a Gamma-Poisson posterior with a Jeffreys prior: (events + 0.5) / 3 years, or <span class="in">`r sprintf("%.3f", p[["AWS_LAMBDA"]])`</span> with no events. Zero events in three years still allows a rate of about <span class="in">`r sprintf("%.1f", stats::qgamma(0.95, 1, 3))`</span> per year at 95% one-sided confidence, so the sensitivity range extends to 1.0. Bloomberg has no collected incident data and is set by assumption.</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Parameter table</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-parameters</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>params <span class="sc">|&gt;</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">map_chr</span>(value_numeric, \(x) <span class="fu">format</span>(<span class="fu">signif</span>(x, <span class="dv">8</span>), <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">if_else</span>(parameter_id <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"AS_OF_DATE"</span>, <span class="st">"MC_SEED"</span>), <span class="fu">as.character</span>(value_numeric), value),</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>    <span class="at">range =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>(low), <span class="st">""</span>, <span class="fu">paste</span>(<span class="fu">format</span>(low, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>), <span class="st">"to"</span>, <span class="fu">format</span>(high, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">uncertainty_note =</span> <span class="fu">coalesce</span>(uncertainty_note, <span class="st">""</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(parameter_id, description, value, range, data_tier, source_citation, uncertainty_note) <span class="sc">|&gt;</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Parameter"</span>, <span class="st">"Description"</span>, <span class="st">"Value"</span>, <span class="st">"Tested range"</span>, <span class="st">"Basis"</span>, <span class="st">"Source"</span>, <span class="st">"Note"</span>),</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"All model inputs, from data/parameters.csv."</span></span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a><span class="fu">### What the loss measures</span></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one model input, with its value and, where tested, the low and high values tried on the <span class="co">[</span><span class="ot">Results page</span><span class="co">](results.qmd#sensitivity-analysis)</span>. “Basis” shows where it comes from: empirical or derived (from incident data), regulatory (set in law) or structured (assumed). Empirical and derived values are recalculated at each render.</span>
 <span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>The revenue loss is a proxy: the management fee accrued over the hours a service is down, €<span class="in">`r comma(p[["FIRM_AUM_EUR"]] / 1e9)`</span> billion × <span class="in">`r p[["BLENDED_FEE_BPS"]]`</span> basis points / <span class="in">`r comma(p[["HOURS_PER_YEAR"]])`</span> hours = <span class="in">`r eur(bil_rate(p))`</span> per hour. Fees accrue on assets under management and are not actually forgone during a short outage, so this stands in for interruption losses that the model does not estimate directly. It excludes trade errors and missed execution, settlement-fail penalties and buy-ins, compensation for late net asset values, overtime and vendor costs, and redemptions after a visible failure.</span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** <span class="in">`r sum(params$data_tier == "structured")`</span> of the <span class="in">`r nrow(params)`</span> inputs are assumptions or modeling choices. Treat results as the consequences of these values, and replace them with firm data where you can.</span>
 <span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a><span class="fu">### Frequency</span></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a>Outage duration is log-normal. With a median $P_{50}$ and 90th percentile $P_{90}$, $\mu = \ln P_{50}$ and $\sigma = (\ln P_{90} - \ln P_{50}) / z_{90}$, where $z_{90} \approx 1.282$. A floor of <span class="in">`r p[["SIGMA_FLOOR"]]`</span> on $\sigma$ prevents near-fixed durations. Euroclear has one observation, so its $\sigma$ is set directly.</span>
 <span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>Each provider's number of outages in a year is Poisson. AWS, Azure and Equinix are linked by a Gaussian copula with latent correlation <span class="in">`r p[["COPULA_THETA"]]`</span>, and SWIFT and Euroclear by one with <span class="in">`r p[["COPULA_THETA_SETTLEMENT"]]`</span>. Both values are assumptions; no data here can calibrate them. The co-location at FR2 is the firm's own and does not make AWS and Azure depend on Equinix.</span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Loss Model</span></span>
 <span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>The latent correlation is not the correlation between incident counts, which is much weaker at these low rates.</span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a><span class="fu">### What the loss measures</span></span>
 <span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-induced-correlation</span></span>
-<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>thetas <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(<span class="dv">0</span>, p[[<span class="st">"COPULA_THETA"</span>]], <span class="fl">0.5</span>, <span class="fl">0.7</span>)))</span>
-<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Latent correlation</span><span class="st">`</span> <span class="ot">=</span> thetas,</span>
-<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">AWS and Azure counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
-<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"AWS_LAMBDA"</span>]], <span class="at">lambda_b =</span> <span class="fu">par_get</span>(p, <span class="st">"AZURE_LAMBDA"</span>), <span class="at">p =</span> p),</span>
-<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SWIFT and Euroclear counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
-<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"SWIFT_LAMBDA"</span>]], <span class="at">lambda_b =</span> p[[<span class="st">"EUROCLEAR_LAMBDA"</span>]], <span class="at">p =</span> p)</span>
-<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Correlation of annual incident counts implied by each latent correlation, at the rates used."</span>)</span>
-<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a><span class="fu">### Propagation and revenue</span></span>
-<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>An outage impairs every first-tier service that depends on the provider, directly or through a vendor. The firm's revenue is charged **once per incident**, however many services are down: the full rate if any is a critical or important function (CIF), and <span class="in">`r pct(p[["NONCIF_WEIGHT"]])`</span> of it otherwise. Hours that fall inside the business-day settlement window (<span class="in">`r sprintf("%02d:00", as.integer(p[["WINDOW_START_H"]]))`</span> to 17:30 CET) are weighted <span class="in">`r p[["SETTLEMENT_MULT"]]`</span> times. Outages at different providers are not checked for overlap in time.</span>
-<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>An alternative rule, used as a sensitivity, gives each service a share of revenue (summing to 1) and charges the sum of the impaired shares. This makes losing two services at once worse than losing one.</span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>The revenue loss is a proxy: the management fee accrued over the hours a service is down, €<span class="in">`r comma(p[["FIRM_AUM_EUR"]] / 1e9)`</span> billion × <span class="in">`r p[["BLENDED_FEE_BPS"]]`</span> basis points / <span class="in">`r comma(p[["HOURS_PER_YEAR"]])`</span> hours = <span class="in">`r eur(bil_rate(p))`</span> per hour. Fees accrue on assets under management and are not actually forgone during a short outage, so this stands in for interruption losses that the model does not estimate directly. It excludes trade errors and missed execution, settlement-fail penalties and buy-ins, compensation for late net asset values, overtime and vendor costs, and redemptions after a visible failure.</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a><span class="fu">### Frequency</span></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a>Each provider's number of outages in a year is Poisson. AWS, Azure and Equinix are linked by a Gaussian copula with latent correlation <span class="in">`r p[["COPULA_THETA"]]`</span>, and SWIFT and Euroclear by one with <span class="in">`r p[["COPULA_THETA_SETTLEMENT"]]`</span>. Both values are assumptions; no data here can calibrate them. The co-location at FR2 is the firm's own and does not make AWS and Azure depend on Equinix.</span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-induced-correlation</span></span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>thetas <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(<span class="dv">0</span>, p[[<span class="st">"COPULA_THETA"</span>]], <span class="fl">0.5</span>, <span class="fl">0.7</span>)))</span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Latent correlation</span><span class="st">`</span> <span class="ot">=</span> thetas,</span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">AWS and Azure counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"AWS_LAMBDA"</span>]], <span class="at">lambda_b =</span> <span class="fu">par_get</span>(p, <span class="st">"AZURE_LAMBDA"</span>), <span class="at">p =</span> p),</span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SWIFT and Euroclear counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"SWIFT_LAMBDA"</span>]], <span class="at">lambda_b =</span> p[[<span class="st">"EUROCLEAR_LAMBDA"</span>]], <span class="at">p =</span> p)</span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Incident-count correlation implied by each latent correlation."</span>)</span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a><span class="fu">### Major incidents</span></span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one setting of the latent correlation, a dial inside the model that links providers’ outages (0 means independent). The other columns show how strongly the yearly incident counts of each pair then move together, on a scale where 1 is lockstep.</span>
 <span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>Under Delegated Regulation (EU) 2024/1772, an incident is major if it affects critical services and either meets the data-loss threshold or meets two or more other materiality thresholds. The model applies four of them: downtime over <span class="in">`r p[["DOWNTIME_THRESHOLD_H"]]`</span> hours for a service supporting a CIF (or duration over <span class="in">`r p[["DURATION_THRESHOLD_H"]]`</span> hours); economic impact over <span class="in">`r eur(p[["ECON_THRESHOLD_EUR"]])`</span> (lost revenue plus a fixed response cost of <span class="in">`r eur(p[["RESPONSE_FIXED_COST"]])`</span>); clients or counterparts (assumed probability <span class="in">`r pct(p[["P_CLIENT_THRESHOLD"]])`</span>); and two or more Member States (<span class="in">`r pct(p[["P_GEO_SPREAD"]])`</span>, or <span class="in">`r pct(p[["P_GEO_SPREAD_FMI"]])`</span> for SWIFT and Euroclear). Data loss, reputational impact and recurring incidents are not modeled.</span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** The dial overstates the visible link: at the base settings, outages are rare enough that the counts move together noticeably less than the setting suggests. No data here can say which setting is right.</span>
 <span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>Each major incident draws one handling cost, log-normal with median <span class="in">`r eur(p[["REGULATORY_COST_P50"]])`</span> and 90th percentile <span class="in">`r eur(p[["REGULATORY_COST_P90"]])`</span>.</span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a><span class="fu">### Propagation and revenue</span></span>
 <span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a><span class="fu">### Comparison models</span></span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>An outage impairs every first-tier service that depends on the provider, directly or through a vendor. The firm's revenue is charged **once per incident**, however many services are down: the full rate if any is a critical or important function (CIF), and <span class="in">`r pct(p[["NONCIF_WEIGHT"]])`</span> of it otherwise. Hours that fall inside the business-day settlement window (<span class="in">`r sprintf("%02d:00", as.integer(p[["WINDOW_START_H"]]))`</span> to 17:30 CET) are weighted <span class="in">`r p[["SETTLEMENT_MULT"]]`</span> times. Outages at different providers are not checked for overlap in time.</span>
 <span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Register-naive:** the two sub-outsourced links are removed. The trading and reporting platforms fail on their own, at the same rate as their host, and nothing is correlated. Each service fails as often as before; only the dependence changes.</span>
-<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Common shock:** instead of the copula, a regional or network event (<span class="in">`r p[["REGIONAL_SHOCK_LAMBDA"]]`</span> per year) can take down AWS, Azure and Equinix together, each with probability <span class="in">`r pct(p[["REGIONAL_SHOCK_P_AWS"]])`</span>. When two or more fail at once, duration is multiplied by <span class="in">`r p[["SIMULTANEITY_DUR_MULT"]]`</span>. Each provider's overall outage rate is unchanged.</span>
-<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>All scenarios reuse the same random numbers, so differences between them come from the assumptions rather than sampling noise, apart from the extra independent vendors in the Register-naive model. The code is in <span class="in">`R/model.R`</span>, with tests in <span class="in">`tests/`</span>.</span>
-<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
-<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>**\[1\]** European Supervisory Authorities (EBA, EIOPA, ESMA). *List of designated critical ICT third-party service providers*, 18 November 2025. <span class="ot">&lt;https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf&gt;</span></span>
-<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>**\[2\]** *Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng&gt;</span></span>
-<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a>**\[3\]** *Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng&gt;</span></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a>An alternative rule, used as a sensitivity, gives each service a share of revenue (summing to 1) and charges the sum of the impaired shares. This makes losing two services at once worse than losing one.</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### Major incidents</span></span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a>Under Delegated Regulation (EU) 2024/1772, an incident is major if it affects critical services and either meets the data-loss threshold or meets two or more other materiality thresholds. The model applies four of them: downtime over <span class="in">`r p[["DOWNTIME_THRESHOLD_H"]]`</span> hours for a service supporting a CIF (or duration over <span class="in">`r p[["DURATION_THRESHOLD_H"]]`</span> hours); economic impact over <span class="in">`r eur(p[["ECON_THRESHOLD_EUR"]])`</span> (lost revenue plus a fixed response cost of <span class="in">`r eur(p[["RESPONSE_FIXED_COST"]])`</span>); clients or counterparts (assumed probability <span class="in">`r pct(p[["P_CLIENT_THRESHOLD"]])`</span>); and two or more Member States (<span class="in">`r pct(p[["P_GEO_SPREAD"]])`</span>, or <span class="in">`r pct(p[["P_GEO_SPREAD_FMI"]])`</span> for SWIFT and Euroclear). Data loss, reputational impact and recurring incidents are not modeled.</span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a>Each major incident draws one handling cost, log-normal with median <span class="in">`r eur(p[["REGULATORY_COST_P50"]])`</span> and 90th percentile <span class="in">`r eur(p[["REGULATORY_COST_P90"]])`</span>.</span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a><span class="fu">### Comparison models</span></span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Register-naive:** the two sub-outsourced links are removed. The trading and reporting platforms fail on their own, at the same rate as their host, and nothing is correlated. Each service fails as often as before; only the dependence changes.</span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Common shock:** instead of the copula, a regional or network event (<span class="in">`r p[["REGIONAL_SHOCK_LAMBDA"]]`</span> per year) can take down AWS, Azure and Equinix together, each with probability <span class="in">`r pct(p[["REGIONAL_SHOCK_P_AWS"]])`</span>. When two or more fail at once, duration is multiplied by <span class="in">`r p[["SIMULTANEITY_DUR_MULT"]]`</span>. Each provider's overall outage rate is unchanged.</span>
 <span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>**\[4\]** *Commission Delegated Regulation (EU) 2024/1772 (classification of ICT-related incidents).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng&gt;</span></span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>All scenarios reuse the same random numbers, so differences between them come from the assumptions rather than sampling noise, apart from the extra independent vendors in the Register-naive model. The code is in <span class="in">`R/model.R`</span>, with tests in <span class="in">`tests/`</span>.</span>
 <span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a>**\[5\]** European Central Bank. *TARGET Services incident of 27 February 2025: post-mortem report*, November 2025. <span class="ot">&lt;https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf&gt;</span></span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
 <span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a>**\[6\]** The Trade News. *European trade settlement outage resolved*, 2025. <span class="ot">&lt;https://www.thetradenews.com/european-trade-settlement-outage-resolved-after-incident-reverberates-through-market-on-thursday/&gt;</span></span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a>**\[1\]** European Supervisory Authorities (EBA, EIOPA, ESMA). *List of designated critical ICT third-party service providers*, 18 November 2025. <span class="ot">&lt;https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf&gt;</span></span>
 <span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>**\[7\]** SWIFT. *Swift operational update*, 18 July 2024. <span class="ot">&lt;https://www.swift.com/news-events/news/swift-operational-update&gt;</span></span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>**\[2\]** *Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng&gt;</span></span>
 <span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>**\[8\]** Data Center Knowledge. *Equinix: London data center outage affected clients without "redundant connections"*, 21 January 2017. <span class="ot">&lt;https://www.datacenterknowledge.com/outages/equinix-london-data-center-outage-affected-clients-without-redundant-connections-&gt;</span></span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>**\[3\]** *Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng&gt;</span></span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a>**\[4\]** *Commission Delegated Regulation (EU) 2024/1772 (classification of ICT-related incidents).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng&gt;</span></span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a>**\[5\]** European Central Bank. *TARGET Services incident of 27 February 2025: post-mortem report*, November 2025. <span class="ot">&lt;https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf&gt;</span></span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a>**\[6\]** The Trade News. *European trade settlement outage resolved*, 2025. <span class="ot">&lt;https://www.thetradenews.com/european-trade-settlement-outage-resolved-after-incident-reverberates-through-market-on-thursday/&gt;</span></span>
+<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-144"><a href="#cb4-144" aria-hidden="true" tabindex="-1"></a>**\[7\]** SWIFT. *Swift operational update*, 18 July 2024. <span class="ot">&lt;https://www.swift.com/news-events/news/swift-operational-update&gt;</span></span>
+<span id="cb4-145"><a href="#cb4-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a>**\[8\]** Data Center Knowledge. *Equinix: London data center outage affected clients without "redundant connections"*, 21 January 2017. <span class="ot">&lt;https://www.datacenterknowledge.com/outages/equinix-london-data-center-outage-affected-clients-without-redundant-connections-&gt;</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

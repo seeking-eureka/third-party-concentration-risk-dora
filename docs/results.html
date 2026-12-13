@@ -202,23 +202,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>These results come from the <a href="./method.html">loss model</a>. Most of its inputs are assumptions, so read the figures as showing how the model behaves, not what the firm should expect.</p>
 <section id="annual-loss-distribution" class="level2">
 <h2 class="anchored" data-anchor-id="annual-loss-distribution">Annual loss distribution</h2>
-<div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>A primer on loss distributions
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The chart shows how often each size of annual loss occurs across the simulated years. The right-hand tail holds the rare, expensive years that capital and resilience plans are meant to cover.</p>
-</div>
-</div>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Lost revenue</span><span class="st">`</span> <span class="ot">=</span> base<span class="sc">$</span>bil, <span class="st">`</span><span class="at">Incident handling</span><span class="st">`</span> <span class="ot">=</span> base<span class="sc">$</span>reg, <span class="at">total =</span> base<span class="sc">$</span>total) <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">total =</span> base<span class="sc">$</span>total) <span class="sc">|&gt;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(total <span class="sc">/</span> <span class="fl">1e6</span>)) <span class="sc">+</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.1</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">fill =</span> brand_accent, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
@@ -235,31 +222,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="fig-bil-distribution" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-bil-distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="results_files/figure-html/fig-bil-distribution-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Annual loss in years with at least one incident (90% of simulated years). Dashed lines mark VaR 95 and VaR 99 across all years, including those with no loss."><img src="results_files/figure-html/fig-bil-distribution-1.png" class="img-fluid figure-img" width="960"></a>
+<a href="results_files/figure-html/fig-bil-distribution-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Distribution of simulated annual loss."><img src="results_files/figure-html/fig-bil-distribution-1.png" class="img-fluid figure-img" width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bil-distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Annual loss in years with at least one incident (90% of simulated years). Dashed lines mark VaR 95 and VaR 99 across all years, including those with no loss.
+Figure&nbsp;1: Distribution of simulated annual loss.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p><strong>How to read the plot.</strong> Each bar counts simulated years whose loss fell in that range of €0.1M. Years with no incident are left out of the bars (90% of years have at least one). The dashed lines mark VaR 95 and VaR 99, the losses exceeded in only 5% and 1% of all years.</p>
+<p><strong>What the plot tells you.</strong> Most years with incidents cluster below €1M, with a long thin tail of expensive years to the right. That tail is what capital and resilience plans must cover. Its length depends heavily on assumed handling costs.</p>
 </section>
 <section id="exceedance-probability-curve" class="level2">
 <h2 class="anchored" data-anchor-id="exceedance-probability-curve">Exceedance probability curve</h2>
-<div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>A primer on exceedance curves
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>For each amount on the horizontal axis, the curve gives the probability that a year’s loss is larger than that amount.</p>
-</div>
-</div>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -279,15 +255,17 @@ Figure&nbsp;1: Annual loss in years with at least one incident (90% of simulated
 <div id="fig-exceedance" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-exceedance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="results_files/figure-html/fig-exceedance-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Probability that annual loss exceeds each amount, across all simulated years."><img src="results_files/figure-html/fig-exceedance-1.png" class="img-fluid figure-img" width="960"></a>
+<a href="results_files/figure-html/fig-exceedance-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Exceedance probability of annual loss."><img src="results_files/figure-html/fig-exceedance-1.png" class="img-fluid figure-img" width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-exceedance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Probability that annual loss exceeds each amount, across all simulated years.
+Figure&nbsp;2: Exceedance probability of annual loss.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p><strong>How to read the plot.</strong> Pick a loss amount along the bottom; the curve’s height gives the chance that a year’s loss is larger. All simulated years count, including those with none. Dotted lines mark 5% and 1%, and dashed lines the matching losses.</p>
+<p><strong>What the plot tells you.</strong> The chance of losing more than €1M in a year is about 36%, falling to 5% at €2.40M and 1% at €3.49M. Use it to test a tolerance level: these odds are only as good as the assumptions behind them.</p>
 </section>
 <section id="loss-summary" class="level2">
 <h2 class="anchored" data-anchor-id="loss-summary">Loss summary</h2>
@@ -297,16 +275,14 @@ Figure&nbsp;2: Probability that annual loss exceeds each amount, across all simu
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>summary_row <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">c</span>(<span class="fu">mean</span>(x), <span class="fu">var_q</span>(x, <span class="fl">0.5</span>), <span class="fu">var_q</span>(x, <span class="fl">0.95</span>), <span class="fu">var_q</span>(x, <span class="fl">0.99</span>), <span class="fu">mean</span>(x[tail_years]))</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Measure =</span> <span class="fu">c</span>(<span class="st">"Mean"</span>, <span class="st">"Median"</span>, <span class="st">"VaR 95"</span>, <span class="st">"VaR 99"</span>, <span class="st">"Average of the worst 1% of years"</span>),</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Total =</span> <span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>total)),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Lost revenue</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>bil)[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]), <span class="fu">eur_m</span>(<span class="fu">mean</span>(base<span class="sc">$</span>bil[tail_years]))),</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Incident handling</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>reg)[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]), <span class="fu">eur_m</span>(<span class="fu">mean</span>(base<span class="sc">$</span>reg[tail_years])))</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Base case, all simulated years. The two component columns do not add up to the total at percentiles; they do for the mean and the worst-1% average."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Total =</span> <span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>total))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Annual loss, base case."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-var-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-var-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: Base case, all simulated years. The two component columns do not add up to the total at percentiles; they do for the mean and the worst-1% average.
+Table&nbsp;1: Annual loss, base case.
 </figcaption>
 <div aria-describedby="tbl-var-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -315,40 +291,28 @@ Table&nbsp;1: Base case, all simulated years. The two component columns do not a
 <tr class="header">
 <th style="text-align: left;" data-quarto-table-cell-role="th">Measure</th>
 <th style="text-align: left;" data-quarto-table-cell-role="th">Total</th>
-<th style="text-align: left;" data-quarto-table-cell-role="th">Lost revenue</th>
-<th style="text-align: left;" data-quarto-table-cell-role="th">Incident handling</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Mean</td>
 <td style="text-align: left;">€0.89M</td>
-<td style="text-align: left;">€0.36M</td>
-<td style="text-align: left;">€0.53M</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Median</td>
 <td style="text-align: left;">€0.72M</td>
-<td style="text-align: left;">€0.31M</td>
-<td style="text-align: left;">€0.37M</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VaR 95</td>
 <td style="text-align: left;">€2.40M</td>
-<td style="text-align: left;">€0.92M</td>
-<td style="text-align: left;">€1.64M</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VaR 99</td>
 <td style="text-align: left;">€3.49M</td>
-<td style="text-align: left;">€1.26M</td>
-<td style="text-align: left;">€2.57M</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Average of the worst 1% of years</td>
 <td style="text-align: left;">€4.21M</td>
-<td style="text-align: left;">€1.03M</td>
-<td style="text-align: left;">€3.18M</td>
 </tr>
 </tbody>
 </table>
@@ -357,6 +321,8 @@ Table&nbsp;1: Base case, all simulated years. The two component columns do not a
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row is a different summary of one year’s loss across all simulated years. The median is the middle year. VaR 95 and VaR 99 are levels exceeded in 5% and 1% of years. The last row averages the losses in the worst 1%.</p>
+<p><strong>What the table tells you.</strong> The typical year (median €0.72M) is far milder than a bad one. The mean, €0.89M, sits above the median because a few costly years pull it up. Losses beyond VaR 99 average €4.21M, so VaR 99 is not a ceiling.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -400,7 +366,8 @@ Table&nbsp;2: Where the loss comes from.
 </figure>
 </div>
 </div>
-<p>The model produces 2.75 incidents a year on average, of which 2.29 are classified as major.</p>
+<p><strong>How to read the table.</strong> Each row is one source of loss: revenue not earned while services are down, or the cost of handling major incidents. The columns give its share of the average year and of the worst 1% of years.</p>
+<p><strong>What the table tells you.</strong> Handling cost outweighs lost revenue, more so in severe years. The model averages 2.75 incidents a year, 2.29 of them classed as major, and only major ones carry this cost. The cost per incident is an assumption.</p>
 </section>
 <section id="register-naive-against-graph-aware" class="level2">
 <h2 class="anchored" data-anchor-id="register-naive-against-graph-aware">Register-naive against graph-aware</h2>
@@ -415,12 +382,12 @@ Table&nbsp;2: Where the loss comes from.
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Graph-aware, no correlation</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rows</span>(s_aware0), <span class="fu">rows</span>(s_w<span class="sc">$</span>aware0)),</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Graph-aware, base correlation</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rows</span>(s_base), <span class="fu">rows</span>(s_w<span class="sc">$</span>base))</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"The first two columns differ only in the shared dependencies (structure effect). The last two differ only in correlation."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Register-naive against graph-aware loss."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-naive-vs-aware" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-naive-vs-aware-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;3: The first two columns differ only in the shared dependencies (structure effect). The last two differ only in correlation.
+Table&nbsp;3: Register-naive against graph-aware loss.
 </figcaption>
 <div aria-describedby="tbl-naive-vs-aware-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -484,8 +451,9 @@ Table&nbsp;3: The first two columns differ only in the shared dependencies (stru
 </figure>
 </div>
 </div>
-<p>With revenue charged once per incident, the structure effect on VaR 99 is −€0.10M and the correlation effect +€0.23M, a combined +€0.13M. The reason is mechanical. When one AWS outage takes down two services, the firm loses its revenue once. When the two fail separately, they produce two outages (3.92 incidents a year against 2.75), each charged in full. With revenue shared across services, the structure effect is under €0.01M.</p>
-<p>This would change if the two services backed each other up, so that only a joint failure hurt, or if joint failures took longer to recover from. Neither is modeled in the base case. The common-shock model, which does lengthen joint outages, moves VaR 99 by under €0.01M against independence.</p>
+<p><strong>How to read the table.</strong> “Register-naive” treats every vendor as independent; “graph-aware” includes the shared cloud providers. The first two columns differ only in that sharing, the last two only in correlation (providers tending to fail together). The top rows charge lost revenue once per incident; the bottom rows split it across services.</p>
+<p><strong>What the table tells you.</strong> With revenue charged once per incident, sharing changes VaR 99 by −€0.10M and correlation by +€0.23M, a net +€0.13M. With revenue split across services, the sharing effect is under €0.01M. Seeing the shared dependency did not by itself raise the loss here.</p>
+<p>The structure effect is negative for a mechanical reason. When one AWS outage takes down two services, the firm loses its revenue once. When the two fail separately, they produce two outages (3.92 incidents a year against 2.75), each charged in full. This would change if the two services backed each other up, so that only a joint failure hurt, or if joint failures took longer to recover from. Neither is in the base case. The common-shock model, which does lengthen joint outages, moves VaR 99 by under €0.01M against independence.</p>
 </section>
 <section id="which-providers-drive-the-tail" class="level2">
 <h2 class="anchored" data-anchor-id="which-providers-drive-the-tail">Which providers drive the tail</h2>
@@ -503,16 +471,17 @@ Table&nbsp;3: The first two columns differ only in the shared dependencies (stru
 <div id="fig-concentration-decomp" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-concentration-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="results_files/figure-html/fig-concentration-decomp-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Expected loss from each provider in the worst 1% of years (Euler allocation). The bars add up to the average loss of those years, €4.21M."><img src="results_files/figure-html/fig-concentration-decomp-1.png" class="img-fluid figure-img" width="960"></a>
+<a href="results_files/figure-html/fig-concentration-decomp-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Each provider’s share of the worst 1% of years (Euler allocation)."><img src="results_files/figure-html/fig-concentration-decomp-1.png" class="img-fluid figure-img" width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-concentration-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Expected loss from each provider in the worst 1% of years (Euler allocation). The bars add up to the average loss of those years, €4.21M.
+Figure&nbsp;3: Each provider’s share of the worst 1% of years (Euler allocation).
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The ranking follows the assumed outage rates closely. Azure is first, with €1.75M. Its rate is an assumption retained from data that could not be verified. AWS, despite being the only provider behind two CIF services, contributes €0.26M.</p>
+<p><strong>How to read the plot.</strong> Each bar is one provider’s share of the average loss in the worst 1% of simulated years. Longer bars mean more of the severe-year loss traces to that provider. The bars add up to €4.21M.</p>
+<p><strong>What the plot tells you.</strong> Azure is first, with €1.75M. The ranking follows the assumed outage rates closely, and the Azure rate could not be verified from data. AWS, the only provider behind two critical services, contributes just €0.26M.</p>
 </section>
 <section id="sensitivity-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="sensitivity-analysis">Sensitivity analysis</h2>
@@ -535,12 +504,12 @@ Figure&nbsp;3: Expected loss from each provider in the worst 1% of years (Euler 
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">VaR 99</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.99</span>)),</span>
 <span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">VaR 99 against base</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">signed_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.99</span>) <span class="sc">-</span> s_base[[<span class="st">"var99"</span>]]))) <span class="sc">|&gt;</span></span>
 <span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>() <span class="sc">|&gt;</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Scenarios, each using the same random numbers."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Loss under alternative scenarios."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-scenarios" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;4: Scenarios, each using the same random numbers.
+Table&nbsp;4: Loss under alternative scenarios.
 </figcaption>
 <div aria-describedby="tbl-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -615,6 +584,8 @@ Table&nbsp;4: Scenarios, each using the same random numbers.
 </figure>
 </div>
 </div>
+<p><strong>How to read the table.</strong> Each row changes one thing about the model and reruns it with the same random numbers. The columns give VaR 95, VaR 99 and the change in VaR 99 from the base case.</p>
+<p><strong>What the table tells you.</strong> VaR 99 ranges from €2.04M to €4.13M across these scenarios. How revenue is charged, and the revenue rate, move it more than the choice of dependency model. The scenarios are examples, not a range of likely outcomes.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Display code</summary>
@@ -638,16 +609,17 @@ Table&nbsp;4: Scenarios, each using the same random numbers.
 <div id="fig-sensitivity" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="results_files/figure-html/fig-sensitivity-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: VaR 99 when each input is moved alone to the low and high end of its tested range (see the parameter table on the Method page). The vertical line is the base case. The twelve largest swings are shown."><img src="results_files/figure-html/fig-sensitivity-1.png" class="img-fluid figure-img" width="960"></a>
+<a href="results_files/figure-html/fig-sensitivity-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Sensitivity of VaR 99 to each input."><img src="results_files/figure-html/fig-sensitivity-1.png" class="img-fluid figure-img" width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: VaR 99 when each input is moved alone to the low and high end of its tested range (see the parameter table on the Method page). The vertical line is the base case. The twelve largest swings are shown.
+Figure&nbsp;4: Sensitivity of VaR 99 to each input.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The largest swing comes from REGULATORY_COST_P90: VaR 99 runs from €2.41M to €9.08M. Raising the median handling cost while holding its 90th percentile fixed narrows the distribution, which is why a higher median can lower VaR 99.</p>
+<p><strong>How to read the plot.</strong> Each row moves one input, alone, to the low end (blue) and high end (red) of its <a href="./method.html#parameter-table">tested range</a>. Bars show how far VaR 99 moves from the base case (vertical line). Only the twelve largest swings appear.</p>
+<p><strong>What the plot tells you.</strong> The high-end (90th percentile) handling cost dominates: VaR 99 runs from €2.41M to €9.08M. Both ends of the median handling cost raise VaR 99 here; a higher median with the same 90th percentile narrows the spread of costs. Better cost data would reduce uncertainty most.</p>
 
 
 <!-- -->
@@ -1134,82 +1106,82 @@ Figure&nbsp;4: VaR 99 when each input is moved alone to the low and high end of 
 <span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## Annual loss distribution</span></span>
 <span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon="false"}</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">## A primer on loss distributions</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>The chart shows how often each size of annual loss occurs across the simulated years. The right-hand tail holds the rare, expensive years that capital and resilience plans are meant to cover.</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-bil-distribution</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Distribution of simulated annual loss."</span></span>
 <span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-bil-distribution</span></span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: !expr 'paste0("Annual loss in years with at least one incident (", pct(mean(base$total &gt; 0)), " of simulated years). Dashed lines mark VaR 95 and VaR 99 across all years, including those with no loss.")'</span></span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Lost revenue</span><span class="st">`</span> <span class="ot">=</span> base<span class="sc">$</span>bil, <span class="st">`</span><span class="at">Incident handling</span><span class="st">`</span> <span class="ot">=</span> base<span class="sc">$</span>reg, <span class="at">total =</span> base<span class="sc">$</span>total) <span class="sc">|&gt;</span></span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(total <span class="sc">/</span> <span class="fl">1e6</span>)) <span class="sc">+</span></span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.1</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">fill =</span> brand_accent, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> s_base[<span class="fu">c</span>(<span class="st">"var95"</span>, <span class="st">"var99"</span>)] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(brand_highlight, brand_primary), <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> s_base[<span class="fu">c</span>(<span class="st">"var95"</span>, <span class="st">"var99"</span>)] <span class="sc">/</span> <span class="fl">1e6</span> <span class="sc">+</span> <span class="fl">0.06</span>, <span class="at">y =</span> <span class="cn">Inf</span>,</span>
-<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">c</span>(<span class="fu">paste</span>(<span class="st">"VaR 95"</span>, <span class="fu">eur_m</span>(s_base[<span class="st">"var95"</span>])), <span class="fu">paste</span>(<span class="st">"VaR 99"</span>, <span class="fu">eur_m</span>(s_base[<span class="st">"var99"</span>]))),</span>
-<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">vjust =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.4</span>) <span class="sc">+</span></span>
-<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">var_q</span>(base<span class="sc">$</span>total, <span class="fl">0.999</span>) <span class="sc">/</span> <span class="fl">1e6</span>)) <span class="sc">+</span></span>
-<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> comma) <span class="sc">+</span></span>
-<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Annual loss (€M)"</span>, <span class="at">y =</span> <span class="st">"Simulated years"</span>)</span>
-<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">total =</span> base<span class="sc">$</span>total) <span class="sc">|&gt;</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(total <span class="sc">/</span> <span class="fl">1e6</span>)) <span class="sc">+</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.1</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">fill =</span> brand_accent, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> s_base[<span class="fu">c</span>(<span class="st">"var95"</span>, <span class="st">"var99"</span>)] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(brand_highlight, brand_primary), <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> s_base[<span class="fu">c</span>(<span class="st">"var95"</span>, <span class="st">"var99"</span>)] <span class="sc">/</span> <span class="fl">1e6</span> <span class="sc">+</span> <span class="fl">0.06</span>, <span class="at">y =</span> <span class="cn">Inf</span>,</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">c</span>(<span class="fu">paste</span>(<span class="st">"VaR 95"</span>, <span class="fu">eur_m</span>(s_base[<span class="st">"var95"</span>])), <span class="fu">paste</span>(<span class="st">"VaR 99"</span>, <span class="fu">eur_m</span>(s_base[<span class="st">"var99"</span>]))),</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">vjust =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.4</span>) <span class="sc">+</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">var_q</span>(base<span class="sc">$</span>total, <span class="fl">0.999</span>) <span class="sc">/</span> <span class="fl">1e6</span>)) <span class="sc">+</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> comma) <span class="sc">+</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Annual loss (€M)"</span>, <span class="at">y =</span> <span class="st">"Simulated years"</span>)</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** Each bar counts simulated years whose loss fell in that range of €0.1M. Years with no incident are left out of the bars (<span class="in">`r pct(mean(base$total &gt; 0))`</span> of years have at least one). The dashed lines mark VaR 95 and VaR 99, the losses exceeded in only 5% and 1% of all years.</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** Most years with incidents cluster below €1M, with a long thin tail of expensive years to the right. That tail is what capital and resilience plans must cover. Its length depends heavily on assumed handling costs.</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exceedance probability curve</span></span>
 <span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exceedance probability curve</span></span>
-<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>::: {.callout-note icon="false"}</span>
-<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a><span class="fu">## A primer on exceedance curves</span></span>
-<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>For each amount on the horizontal axis, the curve gives the probability that a year's loss is larger than that amount.</span>
-<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-exceedance</span></span>
-<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Probability that annual loss exceeds each amount, across all simulated years."</span></span>
-<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">loss =</span> <span class="fu">sort</span>(base<span class="sc">$</span>total) <span class="sc">/</span> <span class="fl">1e6</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">exceed =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">row_number</span>() <span class="sc">/</span> <span class="fu">n</span>()) <span class="sc">|&gt;</span></span>
-<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">row_number</span>() <span class="sc">%%</span> <span class="dv">20</span> <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(loss, exceed)) <span class="sc">+</span></span>
-<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> brand_accent, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> s_base[<span class="fu">c</span>(<span class="st">"var95"</span>, <span class="st">"var99"</span>)] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
-<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(brand_highlight, brand_primary)) <span class="sc">+</span></span>
-<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.01</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="fu">c</span>(brand_highlight, brand_primary)) <span class="sc">+</span></span>
-<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">var_q</span>(base<span class="sc">$</span>total, <span class="fl">0.999</span>) <span class="sc">/</span> <span class="fl">1e6</span>)) <span class="sc">+</span></span>
-<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">label_percent</span>(<span class="at">accuracy =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Annual loss (€M)"</span>, <span class="at">y =</span> <span class="st">"Probability of exceeding"</span>)</span>
-<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## Loss summary</span></span>
-<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-var-summary</span></span>
-<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a>summary_row <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">c</span>(<span class="fu">mean</span>(x), <span class="fu">var_q</span>(x, <span class="fl">0.5</span>), <span class="fu">var_q</span>(x, <span class="fl">0.95</span>), <span class="fu">var_q</span>(x, <span class="fl">0.99</span>), <span class="fu">mean</span>(x[tail_years]))</span>
-<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a>  <span class="at">Measure =</span> <span class="fu">c</span>(<span class="st">"Mean"</span>, <span class="st">"Median"</span>, <span class="st">"VaR 95"</span>, <span class="st">"VaR 99"</span>, <span class="st">"Average of the worst 1% of years"</span>),</span>
-<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>  <span class="at">Total =</span> <span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>total)),</span>
-<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Lost revenue</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>bil)[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]), <span class="fu">eur_m</span>(<span class="fu">mean</span>(base<span class="sc">$</span>bil[tail_years]))),</span>
-<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Incident handling</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>reg)[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]), <span class="fu">eur_m</span>(<span class="fu">mean</span>(base<span class="sc">$</span>reg[tail_years])))</span>
-<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Base case, all simulated years. The two component columns do not add up to the total at percentiles; they do for the mean and the worst-1% average."</span>)</span>
-<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-decomposition</span></span>
-<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a>  <span class="at">Component =</span> <span class="fu">c</span>(<span class="st">"Lost revenue"</span>, <span class="st">"Incident handling and regulatory cost"</span>),</span>
-<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Share of mean loss</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct</span>(<span class="fu">c</span>(<span class="dv">1</span> <span class="sc">-</span> reg_share_mean, reg_share_mean)),</span>
-<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Share of worst 1% of years</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct</span>(<span class="fu">c</span>(<span class="dv">1</span> <span class="sc">-</span> reg_share_tail, reg_share_tail))</span>
-<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Where the loss comes from."</span>)</span>
-<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-exceedance</span></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Exceedance probability of annual loss."</span></span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">loss =</span> <span class="fu">sort</span>(base<span class="sc">$</span>total) <span class="sc">/</span> <span class="fl">1e6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">exceed =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">row_number</span>() <span class="sc">/</span> <span class="fu">n</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">row_number</span>() <span class="sc">%%</span> <span class="dv">20</span> <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(loss, exceed)) <span class="sc">+</span></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> brand_accent, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> s_base[<span class="fu">c</span>(<span class="st">"var95"</span>, <span class="st">"var99"</span>)] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(brand_highlight, brand_primary)) <span class="sc">+</span></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.01</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="fu">c</span>(brand_highlight, brand_primary)) <span class="sc">+</span></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">var_q</span>(base<span class="sc">$</span>total, <span class="fl">0.999</span>) <span class="sc">/</span> <span class="fl">1e6</span>)) <span class="sc">+</span></span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">label_percent</span>(<span class="at">accuracy =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Annual loss (€M)"</span>, <span class="at">y =</span> <span class="st">"Probability of exceeding"</span>)</span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** Pick a loss amount along the bottom; the curve’s height gives the chance that a year’s loss is larger. All simulated years count, including those with none. Dotted lines mark 5% and 1%, and dashed lines the matching losses.</span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** The chance of losing more than €1M in a year is about <span class="in">`r pct(mean(base$total &gt; 1e6))`</span>, falling to 5% at <span class="in">`r eur_m(s_base["var95"])`</span> and 1% at <span class="in">`r eur_m(s_base["var99"])`</span>. Use it to test a tolerance level: these odds are only as good as the assumptions behind them.</span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a><span class="fu">## Loss summary</span></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-var-summary</span></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a>summary_row <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">c</span>(<span class="fu">mean</span>(x), <span class="fu">var_q</span>(x, <span class="fl">0.5</span>), <span class="fu">var_q</span>(x, <span class="fl">0.95</span>), <span class="fu">var_q</span>(x, <span class="fl">0.99</span>), <span class="fu">mean</span>(x[tail_years]))</span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>  <span class="at">Measure =</span> <span class="fu">c</span>(<span class="st">"Mean"</span>, <span class="st">"Median"</span>, <span class="st">"VaR 95"</span>, <span class="st">"VaR 99"</span>, <span class="st">"Average of the worst 1% of years"</span>),</span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>  <span class="at">Total =</span> <span class="fu">eur_m</span>(<span class="fu">summary_row</span>(base<span class="sc">$</span>total))</span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Annual loss, base case."</span>)</span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is a different summary of one year’s loss across all simulated years. The median is the middle year. VaR 95 and VaR 99 are levels exceeded in 5% and 1% of years. The last row averages the losses in the worst 1%.</span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** The typical year (median <span class="in">`r eur_m(var_q(base$total, 0.5))`</span>) is far milder than a bad one. The mean, <span class="in">`r eur_m(mean(base$total))`</span>, sits above the median because a few costly years pull it up. Losses beyond VaR 99 average <span class="in">`r eur_m(tvar99)`</span>, so VaR 99 is not a ceiling.</span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-decomposition</span></span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a>  <span class="at">Component =</span> <span class="fu">c</span>(<span class="st">"Lost revenue"</span>, <span class="st">"Incident handling and regulatory cost"</span>),</span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Share of mean loss</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct</span>(<span class="fu">c</span>(<span class="dv">1</span> <span class="sc">-</span> reg_share_mean, reg_share_mean)),</span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Share of worst 1% of years</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct</span>(<span class="fu">c</span>(<span class="dv">1</span> <span class="sc">-</span> reg_share_tail, reg_share_tail))</span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Where the loss comes from."</span>)</span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row is one source of loss: revenue not earned while services are down, or the cost of handling major incidents. The columns give its share of the average year and of the worst 1% of years.</span>
 <span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a>The model produces <span class="in">`r sprintf("%.2f", base$events_per_year)`</span> incidents a year on average, of which <span class="in">`r sprintf("%.2f", base$major_per_year)`</span> are classified as major.</span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** Handling cost outweighs lost revenue, more so in severe years. The model averages <span class="in">`r sprintf("%.2f", base$events_per_year)`</span> incidents a year, <span class="in">`r sprintf("%.2f", base$major_per_year)`</span> of them classed as major, and only major ones carry this cost. The cost per incident is an assumption.</span>
 <span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a><span class="fu">## Register-naive against graph-aware</span></span>
 <span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a></span>
@@ -1224,76 +1196,86 @@ Figure&nbsp;4: VaR 99 when each input is moved alone to the low and high end of 
 <span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Graph-aware, no correlation</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rows</span>(s_aware0), <span class="fu">rows</span>(s_w<span class="sc">$</span>aware0)),</span>
 <span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Graph-aware, base correlation</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">rows</span>(s_base), <span class="fu">rows</span>(s_w<span class="sc">$</span>base))</span>
 <span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"The first two columns differ only in the shared dependencies (structure effect). The last two differ only in correlation."</span>)</span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Register-naive against graph-aware loss."</span>)</span>
 <span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a>With revenue charged once per incident, the structure effect on VaR 99 is <span class="in">`r signed_m(structure_effect)`</span> and the correlation effect <span class="in">`r signed_m(correlation_effect)`</span>, a combined <span class="in">`r signed_m(total_effect)`</span>. The reason is mechanical. When one AWS outage takes down two services, the firm loses its revenue once. When the two fail separately, they produce two outages (<span class="in">`r sprintf("%.2f", naive$events_per_year)`</span> incidents a year against <span class="in">`r sprintf("%.2f", aware0$events_per_year)`</span>), each charged in full. With revenue shared across services, the structure effect is <span class="in">`r signed_m(w_structure_effect)`</span>.</span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a>**How to read the table.** “Register-naive” treats every vendor as independent; “graph-aware” includes the shared cloud providers. The first two columns differ only in that sharing, the last two only in correlation (providers tending to fail together). The top rows charge lost revenue once per incident; the bottom rows split it across services.</span>
 <span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a>This would change if the two services backed each other up, so that only a joint failure hurt, or if joint failures took longer to recover from. Neither is modeled in the base case. The common-shock model, which does lengthen joint outages, moves VaR 99 by <span class="in">`r signed_m(shock_effect)`</span> against independence.</span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** With revenue charged once per incident, sharing changes VaR 99 by <span class="in">`r signed_m(structure_effect)`</span> and correlation by <span class="in">`r signed_m(correlation_effect)`</span>, a net <span class="in">`r signed_m(total_effect)`</span>. With revenue split across services, the sharing effect is <span class="in">`r signed_m(w_structure_effect)`</span>. Seeing the shared dependency did not by itself raise the loss here.</span>
 <span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a><span class="fu">## Which providers drive the tail</span></span>
+<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a>The structure effect is negative for a mechanical reason. When one AWS outage takes down two services, the firm loses its revenue once. When the two fail separately, they produce two outages (<span class="in">`r sprintf("%.2f", naive$events_per_year)`</span> incidents a year against <span class="in">`r sprintf("%.2f", aware0$events_per_year)`</span>), each charged in full. This would change if the two services backed each other up, so that only a joint failure hurt, or if joint failures took longer to recover from. Neither is in the base case. The common-shock model, which does lengthen joint outages, moves VaR 99 by <span class="in">`r signed_m(shock_effect)`</span> against independence.</span>
 <span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-concentration-decomp</span></span>
-<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: !expr 'paste0("Expected loss from each provider in the worst 1% of years (Euler allocation). The bars add up to the average loss of those years, ", eur_m(tvar99), ".")'</span></span>
-<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">provider =</span> <span class="fu">unname</span>(provider_label[<span class="fu">names</span>(contrib)]), <span class="at">value =</span> <span class="fu">unname</span>(contrib) <span class="sc">/</span> <span class="fl">1e6</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(value, <span class="fu">reorder</span>(provider, value))) <span class="sc">+</span></span>
-<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.6</span>, <span class="at">fill =</span> brand_accent) <span class="sc">+</span></span>
-<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"€%.2fM"</span>, value)), <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.15</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.2</span>))) <span class="sc">+</span></span>
-<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Contribution to worst-1% average (€M)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
-<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a>The ranking follows the assumed outage rates closely. <span class="in">`r top_name`</span> is first, with <span class="in">`r eur_m(contrib[1])`</span>. Its rate is an assumption retained from data that could not be verified. AWS, despite being the only provider behind two CIF services, contributes <span class="in">`r eur_m(contrib["AWS"])`</span>.</span>
+<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1"></a><span class="fu">## Which providers drive the tail</span></span>
+<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-concentration-decomp</span></span>
+<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Each provider's share of the worst 1% of years (Euler allocation)."</span></span>
+<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">provider =</span> <span class="fu">unname</span>(provider_label[<span class="fu">names</span>(contrib)]), <span class="at">value =</span> <span class="fu">unname</span>(contrib) <span class="sc">/</span> <span class="fl">1e6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(value, <span class="fu">reorder</span>(provider, value))) <span class="sc">+</span></span>
+<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.6</span>, <span class="at">fill =</span> brand_accent) <span class="sc">+</span></span>
+<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"€%.2fM"</span>, value)), <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.15</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.2</span>))) <span class="sc">+</span></span>
+<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Contribution to worst-1% average (€M)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
+<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Sensitivity analysis</span></span>
+<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** Each bar is one provider’s share of the average loss in the worst 1% of simulated years. Longer bars mean more of the severe-year loss traces to that provider. The bars add up to <span class="in">`r eur_m(tvar99)`</span>.</span>
 <span id="cb9-145"><a href="#cb9-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-148"><a href="#cb9-148" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-scenarios</span></span>
-<span id="cb9-150"><a href="#cb9-150" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-151"><a href="#cb9-151" aria-hidden="true" tabindex="-1"></a>fee <span class="ot">&lt;-</span> p[[<span class="st">"BLENDED_FEE_BPS"</span>]]</span>
-<span id="cb9-152"><a href="#cb9-152" aria-hidden="true" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Base case"</span> <span class="ot">=</span> base,</span>
-<span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Register-naive"</span> <span class="ot">=</span> naive,</span>
-<span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a>  <span class="st">"No correlation"</span> <span class="ot">=</span> aware0,</span>
-<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a>  <span class="st">"High correlation (0.70 / 0.65)"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">COPULA_THETA =</span> <span class="fl">0.7</span>, <span class="at">COPULA_THETA_SETTLEMENT =</span> <span class="fl">0.65</span>), edges),</span>
-<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Common shock instead of copula"</span> <span class="ot">=</span> shock,</span>
-<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Revenue shared across services"</span> <span class="ot">=</span> w_base,</span>
-<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a>  <span class="st">"AWS rate at 1.0 per year"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">AWS_LAMBDA =</span> <span class="dv">1</span>), edges),</span>
-<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Revenue rate −50%"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">BLENDED_FEE_BPS =</span> fee <span class="sc">*</span> <span class="fl">0.5</span>), edges),</span>
-<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Revenue rate +50%"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">BLENDED_FEE_BPS =</span> fee <span class="sc">*</span> <span class="fl">1.5</span>), edges)</span>
-<span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-163"><a href="#cb9-163" aria-hidden="true" tabindex="-1"></a><span class="fu">imap</span>(scenarios, \(r, name) <span class="fu">tibble</span>(<span class="at">Scenario =</span> name, <span class="st">`</span><span class="at">VaR 95</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.95</span>)),</span>
-<span id="cb9-164"><a href="#cb9-164" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">VaR 99</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.99</span>)),</span>
-<span id="cb9-165"><a href="#cb9-165" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">VaR 99 against base</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">signed_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.99</span>) <span class="sc">-</span> s_base[[<span class="st">"var99"</span>]]))) <span class="sc">|&gt;</span></span>
-<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>() <span class="sc">|&gt;</span></span>
-<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Scenarios, each using the same random numbers."</span>)</span>
-<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-172"><a href="#cb9-172" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-sensitivity</span></span>
-<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "VaR 99 when each input is moved alone to the low and high end of its tested range (see the parameter table on the Method page). The vertical line is the base case. The twelve largest swings are shown."</span></span>
-<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 7</span></span>
-<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a>input_label <span class="ot">&lt;-</span> <span class="fu">set_names</span>(params<span class="sc">$</span>description, params<span class="sc">$</span>parameter_id)</span>
-<span id="cb9-178"><a href="#cb9-178" aria-hidden="true" tabindex="-1"></a>top <span class="ot">&lt;-</span> torn <span class="sc">|&gt;</span></span>
-<span id="cb9-179"><a href="#cb9-179" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(swing, <span class="at">n =</span> <span class="dv">12</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">owner =</span> provider_label[<span class="fu">sub</span>(<span class="st">"_.*"</span>, <span class="st">""</span>, parameter_id)],</span>
-<span id="cb9-181"><a href="#cb9-181" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">str_wrap</span>(<span class="fu">if_else</span>(<span class="fu">is.na</span>(owner), input_label[parameter_id],</span>
-<span id="cb9-182"><a href="#cb9-182" aria-hidden="true" tabindex="-1"></a>      <span class="fu">paste0</span>(owner, <span class="st">": "</span>, input_label[parameter_id])), <span class="dv">48</span>),</span>
-<span id="cb9-183"><a href="#cb9-183" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">reorder</span>(label, swing))</span>
-<span id="cb9-184"><a href="#cb9-184" aria-hidden="true" tabindex="-1"></a>top <span class="sc">|&gt;</span></span>
-<span id="cb9-185"><a href="#cb9-185" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(var99_low, var99_high), <span class="at">names_to =</span> <span class="st">"end"</span>, <span class="at">values_to =</span> <span class="st">"var99"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-186"><a href="#cb9-186" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">end =</span> <span class="fu">if_else</span>(end <span class="sc">==</span> <span class="st">"var99_low"</span>, <span class="st">"Input at low end"</span>, <span class="st">"Input at high end"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb9-187"><a href="#cb9-187" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> label)) <span class="sc">+</span></span>
-<span id="cb9-188"><a href="#cb9-188" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> s_base[[<span class="st">"var99"</span>]] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">xend =</span> var99 <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">yend =</span> label, <span class="at">color =</span> end), <span class="at">linewidth =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
-<span id="cb9-189"><a href="#cb9-189" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> s_base[[<span class="st">"var99"</span>]] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">color =</span> brand_primary) <span class="sc">+</span></span>
-<span id="cb9-190"><a href="#cb9-190" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Input at low end"</span> <span class="ot">=</span> brand_accent, <span class="st">"Input at high end"</span> <span class="ot">=</span> brand_highlight), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb9-191"><a href="#cb9-191" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"VaR 99 (€M)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
-<span id="cb9-192"><a href="#cb9-192" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb9-193"><a href="#cb9-193" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-194"><a href="#cb9-194" aria-hidden="true" tabindex="-1"></a>The largest swing comes from <span class="in">`r torn$parameter_id[1]`</span>: VaR 99 runs from <span class="in">`r eur_m(torn$var99_low[1])`</span> to <span class="in">`r eur_m(torn$var99_high[1])`</span>. Raising the median handling cost while holding its 90th percentile fixed narrows the distribution, which is why a higher median can lower VaR 99.</span>
+<span id="cb9-146"><a href="#cb9-146" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** <span class="in">`r top_name`</span> is first, with <span class="in">`r eur_m(contrib[1])`</span>. The ranking follows the assumed outage rates closely, and the <span class="in">`r top_name`</span> rate could not be verified from data. AWS, the only provider behind two critical services, contributes just <span class="in">`r eur_m(contrib["AWS"])`</span>.</span>
+<span id="cb9-147"><a href="#cb9-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-148"><a href="#cb9-148" aria-hidden="true" tabindex="-1"></a><span class="fu">## Sensitivity analysis</span></span>
+<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-152"><a href="#cb9-152" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-scenarios</span></span>
+<span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a>fee <span class="ot">&lt;-</span> p[[<span class="st">"BLENDED_FEE_BPS"</span>]]</span>
+<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Base case"</span> <span class="ot">=</span> base,</span>
+<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Register-naive"</span> <span class="ot">=</span> naive,</span>
+<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a>  <span class="st">"No correlation"</span> <span class="ot">=</span> aware0,</span>
+<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a>  <span class="st">"High correlation (0.70 / 0.65)"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">COPULA_THETA =</span> <span class="fl">0.7</span>, <span class="at">COPULA_THETA_SETTLEMENT =</span> <span class="fl">0.65</span>), edges),</span>
+<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Common shock instead of copula"</span> <span class="ot">=</span> shock,</span>
+<span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Revenue shared across services"</span> <span class="ot">=</span> w_base,</span>
+<span id="cb9-163"><a href="#cb9-163" aria-hidden="true" tabindex="-1"></a>  <span class="st">"AWS rate at 1.0 per year"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">AWS_LAMBDA =</span> <span class="dv">1</span>), edges),</span>
+<span id="cb9-164"><a href="#cb9-164" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Revenue rate −50%"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">BLENDED_FEE_BPS =</span> fee <span class="sc">*</span> <span class="fl">0.5</span>), edges),</span>
+<span id="cb9-165"><a href="#cb9-165" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Revenue rate +50%"</span> <span class="ot">=</span> <span class="fu">simulate</span>(<span class="fu">with_par</span>(<span class="at">BLENDED_FEE_BPS =</span> fee <span class="sc">*</span> <span class="fl">1.5</span>), edges)</span>
+<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a><span class="fu">imap</span>(scenarios, \(r, name) <span class="fu">tibble</span>(<span class="at">Scenario =</span> name, <span class="st">`</span><span class="at">VaR 95</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.95</span>)),</span>
+<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">VaR 99</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">eur_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.99</span>)),</span>
+<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">VaR 99 against base</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">signed_m</span>(<span class="fu">var_q</span>(r<span class="sc">$</span>total, <span class="fl">0.99</span>) <span class="sc">-</span> s_base[[<span class="st">"var99"</span>]]))) <span class="sc">|&gt;</span></span>
+<span id="cb9-170"><a href="#cb9-170" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>() <span class="sc">|&gt;</span></span>
+<span id="cb9-171"><a href="#cb9-171" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Loss under alternative scenarios."</span>)</span>
+<span id="cb9-172"><a href="#cb9-172" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a>**How to read the table.** Each row changes one thing about the model and reruns it with the same random numbers. The columns give VaR 95, VaR 99 and the change in VaR 99 from the base case.</span>
+<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a>**What the table tells you.** VaR 99 ranges from <span class="in">`r eur_m(min(map_dbl(scenarios, \(x) var_q(x$total, 0.99))))`</span> to <span class="in">`r eur_m(max(map_dbl(scenarios, \(x) var_q(x$total, 0.99))))`</span> across these scenarios. How revenue is charged, and the revenue rate, move it more than the choice of dependency model. The scenarios are examples, not a range of likely outcomes.</span>
+<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-181"><a href="#cb9-181" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-sensitivity</span></span>
+<span id="cb9-182"><a href="#cb9-182" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Sensitivity of VaR 99 to each input."</span></span>
+<span id="cb9-183"><a href="#cb9-183" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 7</span></span>
+<span id="cb9-184"><a href="#cb9-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-185"><a href="#cb9-185" aria-hidden="true" tabindex="-1"></a>input_label <span class="ot">&lt;-</span> <span class="fu">set_names</span>(params<span class="sc">$</span>description, params<span class="sc">$</span>parameter_id)</span>
+<span id="cb9-186"><a href="#cb9-186" aria-hidden="true" tabindex="-1"></a>top <span class="ot">&lt;-</span> torn <span class="sc">|&gt;</span></span>
+<span id="cb9-187"><a href="#cb9-187" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(swing, <span class="at">n =</span> <span class="dv">12</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-188"><a href="#cb9-188" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">owner =</span> provider_label[<span class="fu">sub</span>(<span class="st">"_.*"</span>, <span class="st">""</span>, parameter_id)],</span>
+<span id="cb9-189"><a href="#cb9-189" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">str_wrap</span>(<span class="fu">if_else</span>(<span class="fu">is.na</span>(owner), input_label[parameter_id],</span>
+<span id="cb9-190"><a href="#cb9-190" aria-hidden="true" tabindex="-1"></a>      <span class="fu">paste0</span>(owner, <span class="st">": "</span>, input_label[parameter_id])), <span class="dv">48</span>),</span>
+<span id="cb9-191"><a href="#cb9-191" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">reorder</span>(label, swing))</span>
+<span id="cb9-192"><a href="#cb9-192" aria-hidden="true" tabindex="-1"></a>top <span class="sc">|&gt;</span></span>
+<span id="cb9-193"><a href="#cb9-193" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(var99_low, var99_high), <span class="at">names_to =</span> <span class="st">"end"</span>, <span class="at">values_to =</span> <span class="st">"var99"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-194"><a href="#cb9-194" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">end =</span> <span class="fu">if_else</span>(end <span class="sc">==</span> <span class="st">"var99_low"</span>, <span class="st">"Input at low end"</span>, <span class="st">"Input at high end"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-195"><a href="#cb9-195" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> label)) <span class="sc">+</span></span>
+<span id="cb9-196"><a href="#cb9-196" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> s_base[[<span class="st">"var99"</span>]] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">xend =</span> var99 <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">yend =</span> label, <span class="at">color =</span> end), <span class="at">linewidth =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb9-197"><a href="#cb9-197" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> s_base[[<span class="st">"var99"</span>]] <span class="sc">/</span> <span class="fl">1e6</span>, <span class="at">color =</span> brand_primary) <span class="sc">+</span></span>
+<span id="cb9-198"><a href="#cb9-198" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Input at low end"</span> <span class="ot">=</span> brand_accent, <span class="st">"Input at high end"</span> <span class="ot">=</span> brand_highlight), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb9-199"><a href="#cb9-199" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"VaR 99 (€M)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
+<span id="cb9-200"><a href="#cb9-200" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-201"><a href="#cb9-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-202"><a href="#cb9-202" aria-hidden="true" tabindex="-1"></a>**How to read the plot.** Each row moves one input, alone, to the low end (blue) and high end (red) of its <span class="co">[</span><span class="ot">tested range</span><span class="co">](method.qmd#parameter-table)</span>. Bars show how far VaR 99 moves from the base case (vertical line). Only the twelve largest swings appear.</span>
+<span id="cb9-203"><a href="#cb9-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-204"><a href="#cb9-204" aria-hidden="true" tabindex="-1"></a>**What the plot tells you.** The high-end (90th percentile) handling cost dominates: VaR 99 runs from <span class="in">`r eur_m(torn$var99_low[1])`</span> to <span class="in">`r eur_m(torn$var99_high[1])`</span>. Both ends of the median handling cost raise VaR 99 here; a higher median with the same 90th percentile narrows the spread of costs. Better cost data would reduce uncertainty most.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

@@ -1,0 +1,33 @@
+{
+  "as_of": "2026-05-07",
+  "trials": 100000,
+  "first_tier": 8,
+  "failure_domains": 6,
+  "bil_rate_eur_per_hour": 14982.8767123288,
+  "base": {
+    "mean": 894537.208065601,
+    "var95": 2398463.72926844,
+    "var99": 3487467.73958842
+  },
+  "register_naive": {
+    "mean": 973271.83370529,
+    "var95": 2356279.40073818,
+    "var99": 3361674.31455772
+  },
+  "graph_aware_independent": {
+    "mean": 894611.562616481,
+    "var95": 2250214.71701216,
+    "var99": 3258292.38138225
+  },
+  "structure_effect_var99": -103381.933175466,
+  "correlation_effect_var99": 229175.35820617,
+  "regulatory_share_mean": 0.595594338420271,
+  "regulatory_share_tail": 0.755610842706465,
+  "top_tail_contributor": "Azure",
+  "top_tail_contribution": 1746367.95994923,
+  "tvar99": 4210568.98660317,
+  "top_sensitivity": "REGULATORY_COST_P90",
+  "top_sensitivity_low": 2410305.09793536,
+  "top_sensitivity_high": 9083094.8574025,
+  "qualifying_incidents": 2
+}

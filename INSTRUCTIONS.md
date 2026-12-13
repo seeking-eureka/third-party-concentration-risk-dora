@@ -1,10 +1,13 @@
 # Operational Resilience: Quantifying Third-Party ICT Concentration Risk Under DORA — Project Instructions
 
+> **Correction notice (2026-12-12).** Parts of this specification are superseded by the critical review: see `CHANGELOG.md`. The revenue rate is €14,983 per hour, there are 6 failure domains, the simulator is `R/model.R` (frequency–severity Monte Carlo, static ggplot2), the major-incident test follows Delegated Regulation (EU) 2024/1772, there is no brand file or abstract, and the project is now a five-page Quarto website.
+
+
 ## 1. Project Overview
 
-- **Short description:** A network-based loss model that converts ICT third-party concentration risk from a regulatory disclosure exercise into a financially quantified Value-at-Risk figure for a mid-market EU asset manager, calibrated to the ESAs' November 2025 list of designated Critical ICT Third-Party Providers.
+- **Short description:** A network-based loss model that converts ICT third-party concentration risk from a regulatory disclosure exercise into a financially quantified Value-at-Risk figure for a mid-market EU asset manager, mapped against the ESAs' November 2025 list of designated Critical ICT Third-Party Providers.
 
-- **Description:** DORA Article 28 requires financial entities to assess concentration risk in their ICT third-party arrangements, but the regulation specifies the obligation, not the method. Most institutions discharge the requirement through the Register of Information — a structured disclosure — without producing a financial loss figure the board can use for capital, insurance, or contractual decisions. This project builds a discrete-event simulation of a representative mid-market EU asset manager's ICT dependency graph, populates it with outage frequency and recovery time distributions drawn from public service-health histories of the ESAs' 19 designated Critical ICT Third-Party Providers (CTPPs), and produces an annualized business interruption loss distribution expressed in euros. The output reframes the Register of Information's concentration flags in the same unit of account as the firm's other risk exposures: a loss curve with VaR figures at the 95th and 99th percentiles, decomposed by failure mode and concentration cluster.
+- **Description:** DORA Article 28 requires financial entities to assess concentration risk in their ICT third-party arrangements, but the regulation specifies the obligation, not the method. Most institutions discharge the requirement through the Register of Information — a structured disclosure — without producing a financial loss figure the board can use for capital, insurance, or contractual decisions. This project builds a frequency–severity Monte Carlo of a representative mid-market EU asset manager's ICT dependency graph, populates it with outage frequency and recovery time distributions drawn from public service-health histories of the ESAs' 19 designated Critical ICT Third-Party Providers (CTPPs), and produces an annualized business interruption loss distribution expressed in euros. The output reframes the Register of Information's concentration flags in the same unit of account as the firm's other risk exposures: a loss curve with VaR figures at the 95th and 99th percentiles, decomposed by failure mode and concentration cluster.
 
 - **Abstract:** [To be written at document completion. Target: 200 words. Must address: the qualitative-to-quantitative translation; the network model's structural contribution over vendor-count metrics; the November 2025 CTPP designation list as the empirical anchor; the VaR output and its decision relevance for board-level capital and insurance discussions. No banned vocabulary. No bullet points.]
 
@@ -59,7 +62,6 @@ dora-concentration-risk/
 │   ├── build_graph.R        # Constructs igraph object from dependency_graph.csv
 │   └── pipeline_diagnostic.R  # Row-count tracing outside Quarto message suppression
 ├── output/                  # Rendered HTML
-├── _brand.yml               # Brand configuration
 ├── _quarto.yml              # Project-level Quarto configuration
 ├── INSTRUCTIONS.md          # This file
 └── index.qmd                # Main Quarto entry point
@@ -137,40 +139,8 @@ knitr:
 
 ## 5. Brand and Theme Configuration
 
-- Confirm `_brand.yml` is present in root before render.
 
-**`_brand.yml` color block:**
-
-```yaml
-color:
-  palette:
-    grey: "#E5E5E5"
-    dark-grey: "#222222"
-    date-grey: "#6E6E73"
-    white: "#FFFFFF"
-    off-white: "#FEFEFA"
-    white-smoke: "#F5F5F5"
-    link-blue: "#0166CC"
-    sandstone: "#EAE5DD"
-  foreground: dark-grey
-  background: white
-typography:
-  fonts:
-    - family: Roboto
-      source: google
-      weight: [300, 400, 500]
-      style: normal
-    - family: Space Mono
-      source: google
-  base:
-    family: Roboto
-    weight: 400
-  headings:
-    family: Roboto
-    color: dark-grey
-    weight: 500
-  monospace: Space Mono
-```
+Brand colors are defined in the setup chunk of `index.qmd`.
 
 **Setup chunk — brand color variables (identical to ransomware project):**
 
@@ -196,10 +166,10 @@ brand_palette <- c(
 
 ## 6. Visualization Rules
 
-- Default stack: `ggplot2` → `ggplotly()` → `plotly` direct (in that priority order).
+- Default stack: static `ggplot2`. Ask before using plotly.
 - `scale_fill_manual` / `scale_color_manual` applied throughout using `brand_palette`.
 - **Network graph:** `ggraph` with `tidygraph` for the dependency visualization. Layout: `layout = "sugiyama"` for the directed acyclic graph (firm at root, CTPPs as terminal nodes). Node color encodes CTPP designation tier (designated vs. non-designated dependency). Edge width encodes dependency criticality (critical-or-important function vs. non-CIF).
-- **Loss distributions:** `ggplot2` density plots wrapped in `ggplotly()`, consistent with ransomware project's sensitivity chart style.
+- **Loss distributions:** `ggplot2` static `ggplot2` density plots, consistent with ransomware project's sensitivity chart style.
 - **Concentration decomposition:** Horizontal bar chart (provider on y-axis, VaR contribution in euros on x-axis), `brand_highlight` fill for the top contributor, `brand_accent` for the remainder.
 - **Naive vs. correlated comparison:** Overlaid density plots using `brand_secondary` (naive/independent) and `brand_highlight` (correlated), matching the ransomware sensitivity chart's visual grammar.
 
@@ -242,7 +212,6 @@ kable(
 # --- Default libraries (all projects) ---
 library(kableExtra)   # Table formatting
 library(knitr)        # Document rendering
-library(plotly)       # Interactive chart wrapping
 library(scales)       # Axis and label formatting
 library(sessioninfo)  # Session provenance
 library(tidyverse)    # Data manipulation and ggplot2
@@ -251,8 +220,6 @@ library(tidyverse)    # Data manipulation and ggplot2
 library(igraph)       # Dependency network construction and graph traversal
 library(tidygraph)    # Tidy interface to igraph for ggraph compatibility
 library(ggraph)       # Network visualization in ggplot2 grammar
-library(simmer)       # Discrete-event simulation of outage propagation through the graph
-library(mc2d)         # Two-dimensional Monte Carlo for frequency and duration layers
 library(copula)       # Correlated Poisson draws across CTPPs via Gaussian copula
 library(jsonlite)     # Parsing Tier A JSON status feeds (AWS, GCP)
 library(httr2)        # HTTP requests for status page feeds
@@ -321,7 +288,7 @@ service_category, ctpp_designated, notes
 | Cloud infrastructure | AWS (direct) | AWS | A |
 | Cloud infrastructure | Azure (direct) | Azure | A |
 | Order management / EMS | Trading SaaS vendor (runs on AWS) | AWS (sub-outsourced) | A |
-| Market data | Bloomberg (non-designated) | — | Non-CTPP |
+| Market data | Bloomberg (designated CTPP) | — | CTPP |
 | Settlement / custody | Direct Euroclear member | Euroclear | B |
 | Regulatory reporting | SaaS reporting platform (runs on Azure) | Azure (sub-outsourced) | A |
 | Network connectivity | Co-location at Equinix FR2 | Equinix | A |
@@ -420,7 +387,6 @@ All standards from the project template apply without modification. Project-spec
 ## 12. Deliverables Checklist
 
 - [ ] `index.qmd` — primary rendered document
-- [ ] `_brand.yml` — confirmed in root
 - [ ] `scripts/fetch_incidents.R` — Tier A data pipeline, confirmed running
 - [ ] `scripts/build_graph.R` — dependency graph construction, confirmed running
 - [ ] `data/parameters.csv` — all rows populated, all sources cited
@@ -448,12 +414,12 @@ All standards from the project template apply without modification. Project-spec
 ## Introduction
 
 A network-based VaR model that quantifies ICT third-party concentration risk under
-DORA Article 28, calibrated to the ESAs' 19 designated Critical ICT Third-Party
+DORA Article 28, mapped against the ESAs' 19 designated Critical ICT Third-Party
 Providers (November 2025).
 
 ## Overview
 
-This project builds a discrete-event simulation of a representative EU asset manager's
+This project builds a frequency–severity Monte Carlo of a representative EU asset manager's
 ICT dependency graph to produce an annualized business interruption loss distribution
 in euros. Outage frequency and duration distributions are parameterized from public
 service-health histories of Tier A providers (AWS, Azure, GCP, Equinix, SAP Cloud,
@@ -469,8 +435,8 @@ network VaR.
 
 - **Language:** R
 - **Framework:** [Quarto](https://quarto.org/)
-- **Primary Libraries:** tidyverse, igraph, tidygraph, ggraph, simmer, mc2d, copula,
-  ggplot2, kableExtra, plotly
+- **Primary Libraries:** tidyverse, igraph, tidygraph, ggraph, copula,
+  ggplot2, kableExtra
 - **Deployment / Output:** Self-contained HTML
 
 ## Repository Structure
@@ -480,7 +446,6 @@ dora-concentration-risk/
 ├── data/                    # Incident histories, dependency graph, parameters
 ├── scripts/                 # Data pipeline and graph construction scripts
 ├── output/                  # Rendered HTML
-├── _brand.yml
 ├── _quarto.yml
 ├── INSTRUCTIONS.md
 └── index.qmd
@@ -507,7 +472,9 @@ Patrick Lefler — [LinkedIn](https://www.linkedin.com/in/patricklefler/) |
 
 `[2026-05-25]` — Data tier for Deutsche Telekom, Worldline, FIS, Fiserv, IBM, Oracle, Broadridge, and SIX Group: confirmed Tier B (manual reconstruction from SEC filings, ECB/Bundesbank oversight reports, trade press). These providers are outside the representative asset manager's dependency graph and are therefore excluded from the base-case simulation. They may be referenced in the DORA framework section when discussing the full 19-provider designation list.
 
-`[2026-05-25]` — Bloomberg and LSEG: confirmed absent from the November 2025 CTPP designation list. Include in the dependency network visualization as non-designated critical dependencies. Discuss the non-designation in the introduction or framework section as a substantive observation about the Register of Information's coverage. Do not calibrate outage loss from these providers in the base-case simulation.
+`[2026-05-25]` — SUPERSEDED (see 2026-12-12). Bloomberg and LSEG were recorded as absent from the CTPP list; this was wrong.
+
+`[2026-12-12]` — Correction: Bloomberg L.P. and LSEG Data and Risk Limited ARE on the ESAs list of 18 November 2025; SWIFT and Euroclear are NOT. SWIFT and Euroclear are modeled as critical financial-market infrastructures outside the CTPP regime. Designation flags are derived from `data/ctpp_list_2025-11-18.csv`.
 
 `[2026-05-25]` — Murex, Temenos, Finastra: confirmed exclusion from the outage simulation. Treat in a separate prose sub-section under Section 3.3 (DORA Framework) as correlated software vulnerability risk. No quantitative model for this sub-section.
 

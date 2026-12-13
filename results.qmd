@@ -1,0 +1,186 @@
+---
+title: "Results"
+subtitle: "Third-party ICT concentration risk under DORA: simulated annual loss"
+---
+
+```{r}
+#| label: load
+#| include: false
+source("R/00_setup.R")
+source("R/01_analysis.R")
+```
+
+These results come from the [loss model](method.qmd). Most of its inputs are assumptions, so read the figures as showing how the model behaves, not what the firm should expect.
+
+## Annual loss distribution
+
+```{r}
+#| label: fig-bil-distribution
+#| fig-cap: "Distribution of simulated annual loss."
+
+tibble(total = base$total) |>
+  filter(total > 0) |>
+  ggplot(aes(total / 1e6)) +
+  geom_histogram(binwidth = 0.1, boundary = 0, fill = brand_accent, color = "white", linewidth = 0.1) +
+  geom_vline(xintercept = s_base[c("var95", "var99")] / 1e6, linetype = "dashed",
+    color = c(brand_highlight, brand_primary), linewidth = 0.8) +
+  annotate("text", x = s_base[c("var95", "var99")] / 1e6 + 0.06, y = Inf,
+    label = c(paste("VaR 95", eur_m(s_base["var95"])), paste("VaR 99", eur_m(s_base["var99"]))),
+    vjust = c(2, 4), hjust = 0, size = 3.4) +
+  coord_cartesian(xlim = c(0, var_q(base$total, 0.999) / 1e6)) +
+  scale_y_continuous(labels = comma) +
+  labs(x = "Annual loss (€M)", y = "Simulated years")
+```
+
+**How to read the plot.** Each bar counts simulated years whose loss fell in that range of €0.1M. Years with no incident are left out of the bars (`r pct(mean(base$total > 0))` of years have at least one). The dashed lines mark VaR 95 and VaR 99, the losses exceeded in only 5% and 1% of all years.
+
+**What the plot tells you.** Most years with incidents cluster below €1M, with a long thin tail of expensive years to the right. That tail is what capital and resilience plans must cover. Its length depends heavily on assumed handling costs.
+
+## Exceedance probability curve
+
+```{r}
+#| label: fig-exceedance
+#| fig-cap: "Exceedance probability of annual loss."
+
+tibble(loss = sort(base$total) / 1e6) |>
+  mutate(exceed = 1 - row_number() / n()) |>
+  filter(row_number() %% 20 == 0) |>
+  ggplot(aes(loss, exceed)) +
+  geom_line(color = brand_accent, linewidth = 0.8) +
+  geom_vline(xintercept = s_base[c("var95", "var99")] / 1e6, linetype = "dashed",
+    color = c(brand_highlight, brand_primary)) +
+  geom_hline(yintercept = c(0.05, 0.01), linetype = "dotted", color = c(brand_highlight, brand_primary)) +
+  coord_cartesian(xlim = c(0, var_q(base$total, 0.999) / 1e6)) +
+  scale_y_continuous(labels = label_percent(accuracy = 1)) +
+  labs(x = "Annual loss (€M)", y = "Probability of exceeding")
+```
+
+**How to read the plot.** Pick a loss amount along the bottom; the curve’s height gives the chance that a year’s loss is larger. All simulated years count, including those with none. Dotted lines mark 5% and 1%, and dashed lines the matching losses.
+
+**What the plot tells you.** The chance of losing more than €1M in a year is about `r pct(mean(base$total > 1e6))`, falling to 5% at `r eur_m(s_base["var95"])` and 1% at `r eur_m(s_base["var99"])`. Use it to test a tolerance level: these odds are only as good as the assumptions behind them.
+
+## Loss summary
+
+```{r}
+#| label: tbl-var-summary
+
+summary_row <- function(x) c(mean(x), var_q(x, 0.5), var_q(x, 0.95), var_q(x, 0.99), mean(x[tail_years]))
+tibble(
+  Measure = c("Mean", "Median", "VaR 95", "VaR 99", "Average of the worst 1% of years"),
+  Total = eur_m(summary_row(base$total))
+) |>
+  house_table(caption = "Annual loss, base case.")
+```
+
+**How to read the table.** Each row is a different summary of one year’s loss across all simulated years. The median is the middle year. VaR 95 and VaR 99 are levels exceeded in 5% and 1% of years. The last row averages the losses in the worst 1%.
+
+**What the table tells you.** The typical year (median `r eur_m(var_q(base$total, 0.5))`) is far milder than a bad one. The mean, `r eur_m(mean(base$total))`, sits above the median because a few costly years pull it up. Losses beyond VaR 99 average `r eur_m(tvar99)`, so VaR 99 is not a ceiling.
+
+```{r}
+#| label: tbl-decomposition
+
+tibble(
+  Component = c("Lost revenue", "Incident handling and regulatory cost"),
+  `Share of mean loss` = pct(c(1 - reg_share_mean, reg_share_mean)),
+  `Share of worst 1% of years` = pct(c(1 - reg_share_tail, reg_share_tail))
+) |>
+  house_table(caption = "Where the loss comes from.")
+```
+
+**How to read the table.** Each row is one source of loss: revenue not earned while services are down, or the cost of handling major incidents. The columns give its share of the average year and of the worst 1% of years.
+
+**What the table tells you.** Handling cost outweighs lost revenue, more so in severe years. The model averages `r sprintf("%.2f", base$events_per_year)` incidents a year, `r sprintf("%.2f", base$major_per_year)` of them classed as major, and only major ones carry this cost. The cost per incident is an assumption.
+
+## Register-naive against graph-aware
+
+```{r}
+#| label: tbl-naive-vs-aware
+
+rows <- function(x) eur_m(x[c("mean", "var95", "var99")])
+tibble(
+  Rule = rep(c("Revenue once per incident (base)", "Revenue shared across services"), each = 3),
+  Measure = rep(c("Mean", "VaR 95", "VaR 99"), 2),
+  `Register-naive` = c(rows(s_naive), rows(s_w$naive)),
+  `Graph-aware, no correlation` = c(rows(s_aware0), rows(s_w$aware0)),
+  `Graph-aware, base correlation` = c(rows(s_base), rows(s_w$base))
+) |>
+  house_table(caption = "Register-naive against graph-aware loss.")
+```
+
+**How to read the table.** “Register-naive” treats every vendor as independent; “graph-aware” includes the shared cloud providers. The first two columns differ only in that sharing, the last two only in correlation (providers tending to fail together). The top rows charge lost revenue once per incident; the bottom rows split it across services.
+
+**What the table tells you.** With revenue charged once per incident, sharing changes VaR 99 by `r signed_m(structure_effect)` and correlation by `r signed_m(correlation_effect)`, a net `r signed_m(total_effect)`. With revenue split across services, the sharing effect is `r signed_m(w_structure_effect)`. Seeing the shared dependency did not by itself raise the loss here.
+
+The structure effect is negative for a mechanical reason. When one AWS outage takes down two services, the firm loses its revenue once. When the two fail separately, they produce two outages (`r sprintf("%.2f", naive$events_per_year)` incidents a year against `r sprintf("%.2f", aware0$events_per_year)`), each charged in full. This would change if the two services backed each other up, so that only a joint failure hurt, or if joint failures took longer to recover from. Neither is in the base case. The common-shock model, which does lengthen joint outages, moves VaR 99 by `r signed_m(shock_effect)` against independence.
+
+## Which providers drive the tail
+
+```{r}
+#| label: fig-concentration-decomp
+#| fig-cap: "Each provider's share of the worst 1% of years (Euler allocation)."
+
+tibble(provider = unname(provider_label[names(contrib)]), value = unname(contrib) / 1e6) |>
+  ggplot(aes(value, reorder(provider, value))) +
+  geom_col(width = 0.6, fill = brand_accent) +
+  geom_text(aes(label = sprintf("€%.2fM", value)), hjust = -0.15, size = 3.5) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.2))) +
+  labs(x = "Contribution to worst-1% average (€M)", y = NULL)
+```
+
+**How to read the plot.** Each bar is one provider’s share of the average loss in the worst 1% of simulated years. Longer bars mean more of the severe-year loss traces to that provider. The bars add up to `r eur_m(tvar99)`.
+
+**What the plot tells you.** `r top_name` is first, with `r eur_m(contrib[1])`. The ranking follows the assumed outage rates closely, and the `r top_name` rate could not be verified from data. AWS, the only provider behind two critical services, contributes just `r eur_m(contrib["AWS"])`.
+
+## Sensitivity analysis
+
+```{r}
+#| label: tbl-scenarios
+
+fee <- p[["BLENDED_FEE_BPS"]]
+scenarios <- list(
+  "Base case" = base,
+  "Register-naive" = naive,
+  "No correlation" = aware0,
+  "High correlation (0.70 / 0.65)" = simulate(with_par(COPULA_THETA = 0.7, COPULA_THETA_SETTLEMENT = 0.65), edges),
+  "Common shock instead of copula" = shock,
+  "Revenue shared across services" = w_base,
+  "AWS rate at 1.0 per year" = simulate(with_par(AWS_LAMBDA = 1), edges),
+  "Revenue rate −50%" = simulate(with_par(BLENDED_FEE_BPS = fee * 0.5), edges),
+  "Revenue rate +50%" = simulate(with_par(BLENDED_FEE_BPS = fee * 1.5), edges)
+)
+imap(scenarios, \(r, name) tibble(Scenario = name, `VaR 95` = eur_m(var_q(r$total, 0.95)),
+  `VaR 99` = eur_m(var_q(r$total, 0.99)),
+  `VaR 99 against base` = signed_m(var_q(r$total, 0.99) - s_base[["var99"]]))) |>
+  list_rbind() |>
+  house_table(caption = "Loss under alternative scenarios.")
+```
+
+**How to read the table.** Each row changes one thing about the model and reruns it with the same random numbers. The columns give VaR 95, VaR 99 and the change in VaR 99 from the base case.
+
+**What the table tells you.** VaR 99 ranges from `r eur_m(min(map_dbl(scenarios, \(x) var_q(x$total, 0.99))))` to `r eur_m(max(map_dbl(scenarios, \(x) var_q(x$total, 0.99))))` across these scenarios. How revenue is charged, and the revenue rate, move it more than the choice of dependency model. The scenarios are examples, not a range of likely outcomes.
+
+```{r}
+#| label: fig-sensitivity
+#| fig-cap: "Sensitivity of VaR 99 to each input."
+#| fig-height: 7
+
+input_label <- set_names(params$description, params$parameter_id)
+top <- torn |>
+  slice_max(swing, n = 12) |>
+  mutate(owner = provider_label[sub("_.*", "", parameter_id)],
+    label = str_wrap(if_else(is.na(owner), input_label[parameter_id],
+      paste0(owner, ": ", input_label[parameter_id])), 48),
+    label = reorder(label, swing))
+top |>
+  pivot_longer(c(var99_low, var99_high), names_to = "end", values_to = "var99") |>
+  mutate(end = if_else(end == "var99_low", "Input at low end", "Input at high end")) |>
+  ggplot(aes(y = label)) +
+  geom_segment(aes(x = s_base[["var99"]] / 1e6, xend = var99 / 1e6, yend = label, color = end), linewidth = 5) +
+  geom_vline(xintercept = s_base[["var99"]] / 1e6, color = brand_primary) +
+  scale_color_manual(values = c("Input at low end" = brand_accent, "Input at high end" = brand_highlight), name = NULL) +
+  labs(x = "VaR 99 (€M)", y = NULL)
+```
+
+**How to read the plot.** Each row moves one input, alone, to the low end (blue) and high end (red) of its [tested range](method.qmd#parameter-table). Bars show how far VaR 99 moves from the base case (vertical line). Only the twelve largest swings appear.
+
+**What the plot tells you.** The high-end (90th percentile) handling cost dominates: VaR 99 runs from `r eur_m(torn$var99_low[1])` to `r eur_m(torn$var99_high[1])`. Both ends of the median handling cost raise VaR 99 here; a higher median with the same 90th percentile narrows the spread of costs. Better cost data would reduce uncertainty most.

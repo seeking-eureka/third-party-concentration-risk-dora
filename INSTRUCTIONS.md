@@ -4,7 +4,7 @@
 
 - **Short description:** A network-based loss model that converts ICT third-party concentration risk from a regulatory disclosure exercise into a financially quantified Value-at-Risk figure for a mid-market EU asset manager, calibrated to the ESAs' November 2025 list of designated Critical ICT Third-Party Providers.
 
-- **Description:** DORA Article 28 requires financial entities to assess concentration risk in their ICT third-party arrangements, but the regulation specifies the obligation, not the method. Most institutions discharge the requirement through the Register of Information — a structured disclosure — without producing a financial loss figure the board can use for capital, insurance, or contractual decisions. This project builds a discrete-event simulation of a representative mid-market EU asset manager's ICT dependency graph, populates it with outage frequency and recovery time distributions drawn from public service-health histories of the ESAs' 19 designated Critical ICT Third-Party Providers (CTPPs), and produces an annualized business interruption loss distribution expressed in euros. The output reframes the Register of Information's concentration flags in the same unit of account as the firm's other risk exposures: a loss curve with VaR figures at the 95th and 99th percentiles, decomposed by failure mode and concentration cluster.
+- **Description:** DORA Article 28 requires financial entities to assess concentration risk in their ICT third-party arrangements, but the regulation specifies the obligation, not the method. Most institutions discharge the requirement through the Register of Information — a structured disclosure — without producing a financial loss figure the board can use for capital, insurance, or contractual decisions. This project builds a frequency–severity Monte Carlo of a representative mid-market EU asset manager's ICT dependency graph, populates it with outage frequency and recovery time distributions drawn from public service-health histories of the ESAs' 19 designated Critical ICT Third-Party Providers (CTPPs), and produces an annualized business interruption loss distribution expressed in euros. The output reframes the Register of Information's concentration flags in the same unit of account as the firm's other risk exposures: a loss curve with VaR figures at the 95th and 99th percentiles, decomposed by failure mode and concentration cluster.
 
 - **Abstract:** [To be written at document completion. Target: 200 words. Must address: the qualitative-to-quantitative translation; the network model's structural contribution over vendor-count metrics; the November 2025 CTPP designation list as the empirical anchor; the VaR output and its decision relevance for board-level capital and insurance discussions. No banned vocabulary. No bullet points.]
 
@@ -251,8 +251,6 @@ library(tidyverse)    # Data manipulation and ggplot2
 library(igraph)       # Dependency network construction and graph traversal
 library(tidygraph)    # Tidy interface to igraph for ggraph compatibility
 library(ggraph)       # Network visualization in ggplot2 grammar
-library(simmer)       # Discrete-event simulation of outage propagation through the graph
-library(mc2d)         # Two-dimensional Monte Carlo for frequency and duration layers
 library(copula)       # Correlated Poisson draws across CTPPs via Gaussian copula
 library(jsonlite)     # Parsing Tier A JSON status feeds (AWS, GCP)
 library(httr2)        # HTTP requests for status page feeds
@@ -453,7 +451,7 @@ Providers (November 2025).
 
 ## Overview
 
-This project builds a discrete-event simulation of a representative EU asset manager's
+This project builds a frequency–severity Monte Carlo of a representative EU asset manager's
 ICT dependency graph to produce an annualized business interruption loss distribution
 in euros. Outage frequency and duration distributions are parameterized from public
 service-health histories of Tier A providers (AWS, Azure, GCP, Equinix, SAP Cloud,
@@ -469,7 +467,7 @@ network VaR.
 
 - **Language:** R
 - **Framework:** [Quarto](https://quarto.org/)
-- **Primary Libraries:** tidyverse, igraph, tidygraph, ggraph, simmer, mc2d, copula,
+- **Primary Libraries:** tidyverse, igraph, tidygraph, ggraph, copula,
   ggplot2, kableExtra, plotly
 - **Deployment / Output:** Self-contained HTML
 

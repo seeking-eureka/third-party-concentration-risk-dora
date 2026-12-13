@@ -1,2 +1,12 @@
 /.quarto/
 **/*.quarto_ipynb
+
+# Build output and caches
+*_cache/
+*_files/
+*.html
+!docs/index.html
+temp*
+.Rhistory
+.RData
+renv/library/

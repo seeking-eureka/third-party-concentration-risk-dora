@@ -16,7 +16,7 @@ abstract: |
   This project constructs a directed dependency graph for a representative
   €35B AUM EU asset manager and shows that eight vendor entries in the Register
   collapse to five independent failure domains — a 1.6× concentration ratio the
-  Register cannot express. A discrete-event simulation, calibrated to public
+  Register cannot express. A frequency–severity Monte Carlo simulation, calibrated to public
   incident histories of the ESAs' 19 designated Critical ICT Third-Party
   Providers (November 2025), produces an annualized business interruption
   loss distribution in euros. The base-case results place the VaR 95 at
@@ -63,30 +63,17 @@ knitr:
 #| label: setup
 #| include: false
 
-# --- Default libraries ---
 library(kableExtra)   # Table formatting
 library(knitr)        # Document rendering
-library(plotly)       # Interactive chart wrapping
 library(scales)       # Axis and label formatting
 library(sessioninfo)  # Session provenance
 library(tidyverse)    # Data manipulation and ggplot2
-
-# --- Project-specific libraries ---
 library(igraph)       # Dependency network construction and graph traversal
 library(tidygraph)    # Tidy interface to igraph for ggraph compatibility
 library(ggraph)       # Network visualization in ggplot2 grammar
-library(mc2d)         # Two-dimensional Monte Carlo for frequency / duration layers
 library(copula)       # Correlated Poisson draws via Gaussian copula
 library(lubridate)    # Date-time handling for incident data
 library(patchwork)    # Multi-panel figure composition
-library(simmer)       # Discrete-event simulation — loaded last; masks tidygraph::activate()
-
-# Namespace conflicts: simmer masks several dplyr / tidygraph / igraph functions.
-# Restore the correct implementations explicitly so downstream chunks are unaffected.
-select <- dplyr::select
-filter <- dplyr::filter
-rename <- dplyr::rename
-# activate() on tbl_graph objects uses tidygraph::activate() explicitly in code.
 
 # ---------------------------------------------------------------------------
 # Brand colors
@@ -108,10 +95,12 @@ brand_palette <- c(
 # ---------------------------------------------------------------------------
 # ggplot2 theme
 # ---------------------------------------------------------------------------
+brand_font <- if ("Roboto" %in% systemfonts::system_fonts()$family) "Roboto" else "sans"
+
 theme_brand <- function(base_size = 12) {
   theme_minimal(base_size = base_size) +
     theme(
-      text             = element_text(family = "Roboto", color = brand_text),
+      text             = element_text(family = brand_font, color = brand_text),
       plot.title       = element_text(size = base_size + 2, face = "bold",
                                       color = brand_primary, margin = margin(b = 8)),
       plot.subtitle    = element_text(size = base_size, color = brand_secondary,
@@ -153,7 +142,7 @@ DORA (Digital Operational Resilience Act), which entered into force across the E
 
 The Register of Information, however, is a disclosure artifact. It records what a firm's dependency graph looks like; it does not convert that structure into a loss estimate. The firm that files a Register showing eight critical vendor relationships has not answered the question a board needs answered: if the worst 1% of years occurs, how much does this dependency structure cost?
 
-This project answers that question for a representative €35B AUM EU-domiciled asset manager. It constructs the firm's ICT dependency graph using the DORA Article 3(22) criticality taxonomy, maps that graph against the November 2025 CTPP designation list, calibrates outage frequency and duration distributions from public incident histories, and runs a discrete-event simulation to produce a full annualized business interruption loss (BIL) distribution. The model's central finding is specific: eight vendor entries in the Register collapse to five independent failure domains. The correlation structure those domains imply — in particular, the hidden shared dependency on AWS created by a sub-outsourced trading platform — produces a VaR 99 that is materially higher than the figure a naive independent-vendor model would estimate. That gap is the quantitative cost of treating the Register as a sufficient risk management tool rather than a necessary starting point.
+This project answers that question for a representative €35B AUM EU-domiciled asset manager. It constructs the firm's ICT dependency graph using the DORA Article 3(22) criticality taxonomy, maps that graph against the November 2025 CTPP designation list, calibrates outage frequency and duration distributions from public incident histories, and runs a frequency–severity Monte Carlo simulation to produce a full annualized business interruption loss (BIL) distribution. The model's central finding is specific: eight vendor entries in the Register collapse to five independent failure domains. The correlation structure those domains imply — in particular, the hidden shared dependency on AWS created by a sub-outsourced trading platform — produces a VaR 99 that is materially higher than the figure a naive independent-vendor model would estimate. That gap is the quantitative cost of treating the Register as a sufficient risk management tool rather than a necessary starting point.
 
 ## The DORA Concentration Risk Framework
 
@@ -494,7 +483,6 @@ Each incident meeting the DORA Article 19 major-incident threshold — defined a
 
 ```{r}
 #| label: simulation
-#| cache: true
 
 # ---------------------------------------------------------------------------
 # Pull parameters
@@ -824,8 +812,7 @@ p_bil <- ggplot(plot_df, aes(x = loss_m, fill = component)) +
   labs(x = "Annual BIL (€M)", y = "Simulation trials") +
   theme_brand()
 
-ggplotly(p_bil, tooltip = c("x", "y", "fill")) |>
-  layout(legend = list(orientation = "h", y = -0.15))
+p_bil
 ```
 
 ### Exceedance probability curve
@@ -866,7 +853,7 @@ p_exceed <- ggplot(exceed_df, aes(x = loss, y = exceed_prob)) +
        y = "P(Annual BIL exceeds threshold)") +
   theme_brand()
 
-ggplotly(p_exceed, tooltip = c("x", "y"))
+p_exceed
 ```
 
 ### VaR summary table
@@ -1054,7 +1041,7 @@ combined_sens <- (p_sens_a | p_sens_b | p_sens_c) +
   plot_layout(guides = "collect") &
   theme(legend.position = "bottom")
 
-ggplotly(combined_sens)
+combined_sens
 ```
 
 ## Insights and Conclusion
@@ -1110,4 +1097,4 @@ sessioninfo::session_info()
 
 ------------------------------------------------------------------------
 
-*Rendered with [Quarto](https://quarto.org/). Analysis conducted in R using `tidyverse`, `igraph`, `tidygraph`, `ggraph`, `simmer`, `mc2d`, `copula`, `kableExtra`, `plotly`, `lubridate`, `patchwork`, `sessioninfo`.*
+*Rendered with [Quarto](https://quarto.org/). Analysis conducted in R using `tidyverse`, `igraph`, `tidygraph`, `ggraph`, `copula`, `kableExtra`, `lubridate`, `patchwork`, `sessioninfo`.*

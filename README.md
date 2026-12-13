@@ -19,7 +19,7 @@ A network-based VaR model that quantifies ICT third-party concentration risk und
 
 ## Overview
 
-The model constructs a directed ICT dependency graph for a €35B AUM EU-domiciled UCITS and AIF asset manager, mapping both direct contractual relationships and sub-outsourcing chains as required by DORA RTS 2025/532. Outage frequency distributions are parameterized from 36-month public incident histories of Tier A providers (AWS, Azure, GCP, Equinix, SAP Cloud, Salesforce EU) and manually reconstructed incident logs for Tier B providers (SWIFT, Euroclear, Clearstream). A Gaussian copula captures correlated failures within the cloud infrastructure cluster (AWS, Azure, Equinix) and the settlement cluster (SWIFT, Euroclear). A discrete-event simulation over 100,000 trials produces a full annualized business interruption loss (BIL) distribution, decomposed into direct revenue impact and DORA Article 19 regulatory notification costs. The gap between the naive independent-vendor VaR and the correlated network VaR is the quantitative cost of treating the Register as a sufficient risk management tool.
+The model constructs a directed ICT dependency graph for a €35B AUM EU-domiciled UCITS and AIF asset manager, mapping both direct contractual relationships and sub-outsourcing chains as required by DORA RTS 2025/532. Outage frequency distributions are parameterized from 36-month public incident histories of Tier A providers (AWS, Azure, GCP, Equinix, SAP Cloud, Salesforce EU) and manually reconstructed incident logs for Tier B providers (SWIFT, Euroclear, Clearstream). A Gaussian copula captures correlated failures within the cloud infrastructure cluster (AWS, Azure, Equinix) and the settlement cluster (SWIFT, Euroclear). A frequency–severity Monte Carlo over 100,000 trials produces a full annualized business interruption loss (BIL) distribution, decomposed into direct revenue impact and DORA Article 19 regulatory notification costs. The gap between the naive independent-vendor VaR and the correlated network VaR is the quantitative cost of treating the Register as a sufficient risk management tool.
 
 ---
 
@@ -30,7 +30,7 @@ The model constructs a directed ICT dependency graph for a €35B AUM EU-domicil
 | **Language** | R |
 | **Framework** | [Quarto](https://quarto.org/) |
 | **Network modeling** | `igraph`, `tidygraph`, `ggraph` |
-| **Simulation** | `simmer`, `mc2d`, `copula` |
+| **Simulation** | `copula` |
 | **Visualization** | `ggplot2`, `plotly`, `patchwork` |
 | **Tables** | `kableExtra` |
 | **Output** | Self-contained HTML (`embed-resources: true`) |

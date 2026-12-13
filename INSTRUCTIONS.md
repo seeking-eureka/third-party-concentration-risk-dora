@@ -1,6 +1,5 @@
 # Operational Resilience: Quantifying Third-Party ICT Concentration Risk Under DORA — Project Instructions
 
-> **Correction notice (2026-12-12).** Parts of this specification are superseded by the critical review: see `CHANGELOG.md`. In particular the revenue rate is €14,983 per hour, there are 6 failure domains, the simulator is `R/model.R` (frequency–severity Monte Carlo, static ggplot2), the major-incident test follows Delegated Regulation (EU) 2024/1772, and there is no `_brand.yml` or abstract.
 
 ## 1. Project Overview
 
@@ -61,7 +60,6 @@ dora-concentration-risk/
 │   ├── build_graph.R        # Constructs igraph object from dependency_graph.csv
 │   └── pipeline_diagnostic.R  # Row-count tracing outside Quarto message suppression
 ├── output/                  # Rendered HTML
-├── _brand.yml               # Brand configuration
 ├── _quarto.yml              # Project-level Quarto configuration
 ├── INSTRUCTIONS.md          # This file
 └── index.qmd                # Main Quarto entry point
@@ -140,38 +138,7 @@ knitr:
 ## 5. Brand and Theme Configuration
 
 
-**`_brand.yml` color block:**
-
-```yaml
-color:
-  palette:
-    grey: "#E5E5E5"
-    dark-grey: "#222222"
-    date-grey: "#6E6E73"
-    white: "#FFFFFF"
-    off-white: "#FEFEFA"
-    white-smoke: "#F5F5F5"
-    link-blue: "#0166CC"
-    sandstone: "#EAE5DD"
-  foreground: dark-grey
-  background: white
-typography:
-  fonts:
-    - family: Roboto
-      source: google
-      weight: [300, 400, 500]
-      style: normal
-    - family: Space Mono
-      source: google
-  base:
-    family: Roboto
-    weight: 400
-  headings:
-    family: Roboto
-    color: dark-grey
-    weight: 500
-  monospace: Space Mono
-```
+Brand colors are defined in the setup chunk of `index.qmd`.
 
 **Setup chunk — brand color variables (identical to ransomware project):**
 
@@ -477,7 +444,6 @@ dora-concentration-risk/
 ├── data/                    # Incident histories, dependency graph, parameters
 ├── scripts/                 # Data pipeline and graph construction scripts
 ├── output/                  # Rendered HTML
-├── _brand.yml
 ├── _quarto.yml
 ├── INSTRUCTIONS.md
 └── index.qmd

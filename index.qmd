@@ -46,12 +46,11 @@ library(knitr)        # Document rendering
 library(scales)       # Axis and label formatting
 library(sessioninfo)  # Session provenance
 library(tidyverse)    # Data manipulation and ggplot2
-library(igraph)       # Dependency network construction and graph traversal
-library(tidygraph)    # Tidy interface to igraph for ggraph compatibility
-library(ggraph)       # Network visualization in ggplot2 grammar
-library(copula)       # Correlated Poisson draws via Gaussian copula
-library(lubridate)    # Date-time handling for incident data
-library(patchwork)    # Multi-panel figure composition
+library(igraph)       # Dependency network
+library(tidygraph)    # Tidy interface to igraph
+library(ggraph)       # Network visualization
+
+source("R/model.R")
 
 # ---------------------------------------------------------------------------
 # Brand colors
@@ -101,26 +100,120 @@ theme_brand <- function(base_size = 12) {
 
 theme_set(theme_brand())
 
-# ---------------------------------------------------------------------------
-# Load pre-built graph and data files
-# ---------------------------------------------------------------------------
-g               <- readRDS("data/graph.rds")
-g_tidy          <- as_tbl_graph(g)
-node_attrs      <- read_csv("data/node_attributes.csv",  show_col_types = FALSE)
-dep_graph       <- read_csv("data/dependency_graph.csv", show_col_types = FALSE)
-failure_domains <- read_csv("data/failure_domains.csv",  show_col_types = FALSE)
-ctpp_impact     <- read_csv("data/ctpp_impact.csv",      show_col_types = FALSE)
+g <- readRDS("data/graph.rds")
+edges <- read_csv("data/dependency_graph.csv", show_col_types = FALSE)
+failure_domains <- read_csv("data/failure_domains.csv", show_col_types = FALSE)
+
+params <- load_parameters()
+p <- param_vector(params)
+stats <- incident_stats(as_of_date(params))
+
+house_table <- function(x, ...) {
+  kable(x, format = "html", ...) |>
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+      full_width = TRUE, position = "left", font_size = 13)
+}
+eur_m <- function(x) sprintf("€%.2fM", x / 1e6)
+eur <- function(x) paste0("€", comma(x, accuracy = 1))
+pct <- function(x) percent(x, accuracy = 1)
+signed_m <- function(x) if (abs(x) < 5000) "under €0.01M" else paste0(if (x < 0) "−" else "+", eur_m(abs(x)))
+direction <- function(x, up = "higher", down = "lower") if (x >= 0) up else down
+```
+
+```{r}
+#| label: simulation
+#| include: false
+
+with_par <- function(...) {
+  q <- p
+  changes <- c(...)
+  q[names(changes)] <- changes
+  q
+}
+independent <- with_par(COPULA_THETA = 0, COPULA_THETA_SETTLEMENT = 0)
+
+base <- simulate(p, edges)
+aware0 <- simulate(independent, edges)
+naive <- simulate(independent, edges, register_naive = TRUE)
+shock <- simulate(independent, edges, common_shock = TRUE)
+w_base <- simulate(p, edges, revenue_rule = "weights")
+w_aware0 <- simulate(independent, edges, revenue_rule = "weights")
+w_naive <- simulate(independent, edges, register_naive = TRUE, revenue_rule = "weights")
+
+s_base <- risk_summary(base$total)
+s_aware0 <- risk_summary(aware0$total)
+s_naive <- risk_summary(naive$total)
+s_shock <- risk_summary(shock$total)
+s_w <- list(naive = risk_summary(w_naive$total), aware0 = risk_summary(w_aware0$total),
+  base = risk_summary(w_base$total))
+
+structure_effect <- unname(s_aware0["var99"] - s_naive["var99"])
+correlation_effect <- unname(s_base["var99"] - s_aware0["var99"])
+total_effect <- unname(s_base["var99"] - s_naive["var99"])
+shock_effect <- unname(s_shock["var99"] - s_aware0["var99"])
+w_structure_effect <- unname(s_w$aware0["var99"] - s_w$naive["var99"])
+
+tail_years <- base$total >= var_q(base$total, 0.99)
+reg_share_mean <- sum(base$reg) / sum(base$total)
+reg_share_tail <- sum(base$reg[tail_years]) / sum(base$total[tail_years])
+tvar99 <- mean(base$total[tail_years])
+contrib <- sort(tail_contributions(base), decreasing = TRUE)
+provider_label <- c(AWS = "AWS", AZURE = "Azure", EQUINIX = "Equinix",
+  Bloomberg = "Bloomberg", SWIFT = "SWIFT", EUROCLEAR = "Euroclear")
+top_name <- provider_label[[names(contrib)[1]]]
+
+torn <- tornado(params, edges)
+
+n_first <- sum(edges$from_node == "FIRM")
+n_domains <- nrow(failure_domains)
+cif_share <- failure_domains$n_cif / sum(failure_domains$n_cif)
+hhi_domains <- sum(cif_share^2)
+hhi_register <- 1 / sum(failure_domains$n_cif)
+mean_by <- colMeans(base$by_process)
+loss_by_domain <- c(mean_by[c("AWS", "AZURE", "EQUINIX", "Bloomberg", "SWIFT", "EUROCLEAR")])
+hhi_loss <- sum((loss_by_domain / sum(loss_by_domain))^2)
+
+n_qualifying <- sum(stats$n[stats$provider %in% c("AWS", "Azure", "Equinix", "SWIFT", "Euroclear")])
+
+# The prose below states these directions. Stop the render if new inputs break one.
+stopifnot(
+  structure_effect < 0,
+  abs(w_structure_effect) < 0.05 * s_base[["var99"]],
+  correlation_effect > 0,
+  correlation_effect < torn$swing[1],
+  reg_share_tail > 0.5,
+  grepl("^REGULATORY_COST", torn$parameter_id[1])
+)
+
+dir.create("results", showWarnings = FALSE)
+jsonlite::write_json(list(
+  as_of = as.character(as_of_date(params)), trials = p[["MC_TRIALS"]],
+  first_tier = n_first, failure_domains = n_domains,
+  bil_rate_eur_per_hour = bil_rate(p),
+  base = as.list(s_base), register_naive = as.list(s_naive),
+  graph_aware_independent = as.list(s_aware0),
+  structure_effect_var99 = structure_effect,
+  correlation_effect_var99 = correlation_effect,
+  regulatory_share_mean = reg_share_mean, regulatory_share_tail = reg_share_tail,
+  top_tail_contributor = top_name, top_tail_contribution = unname(contrib[1]),
+  tvar99 = tvar99,
+  top_sensitivity = torn$parameter_id[1],
+  top_sensitivity_low = torn$var99_low[1], top_sensitivity_high = torn$var99_high[1],
+  qualifying_incidents = n_qualifying
+), "results/summary.json", auto_unbox = TRUE, pretty = TRUE, digits = NA)
 ```
 
 ## Introduction
 
-Third-party ICT concentration risk sits at the intersection of two problems that EU financial regulators have spent the past three years trying to solve simultaneously. The first is systemic: a small number of cloud providers, financial messaging networks, and market infrastructure operators underpin the operational continuity of thousands of financial entities. When one of them fails, the failure is not isolated. It propagates across the firms that depend on it — often without those firms having a clear picture of how many layers of dependency separate them from the source of the disruption. The second problem is measurement: most firms manage this exposure through vendor inventories and concentration flags, tools designed for procurement governance rather than financial risk quantification. A flag that reads "high concentration in cloud infrastructure" carries no more financial precision than a ransomware label that reads "Critical."
+Third-party ICT concentration risk arises when many of a firm's services, or many firms, depend on a small number of providers. DORA (the Digital Operational Resilience Act, Regulation (EU) 2022/2554) entered into force on 16 January 2023 and has applied since 17 January 2025. Article 28(3) requires a Register of Information, and Article 29 requires an assessment of ICT concentration risk, including sub-contracting chains. Neither prescribes how to express that risk in money.
 
-DORA (the Digital Operational Resilience Act, Regulation (EU) 2022/2554) entered into force on 16 January 2023 and has applied since 17 January 2025. It requires financial entities to manage ICT third-party risk: Article 28(3) requires a Register of Information, and Article 29 requires an assessment of ICT concentration risk, including sub-contracting chains. On 18 November 2025 the European Supervisory Authorities (ESAs) published the first list of 19 designated Critical ICT Third-Party Providers (CTPPs), which brings those providers under EU-level oversight.
+This project tests one way of doing so for a representative `r eur(p[["FIRM_AUM_EUR"]] / 1e9)` billion EU asset manager. It turns the firm's ICT dependencies into a directed graph, simulates outages at each underlying provider over `r comma(p[["MC_TRIALS"]])` years, and converts them into lost fee revenue plus the cost of handling major incidents. Designation status comes from the European Supervisory Authorities' (ESAs) list of 19 Critical ICT Third-Party Providers (CTPPs) of 18 November 2025. Of the providers modeled, AWS, Azure, Equinix and Bloomberg are on that list; SWIFT and Euroclear are critical infrastructures outside it.
 
-The Register of Information, however, is a disclosure artifact. It records what a firm's dependency graph looks like; it does not convert that structure into a loss estimate. The firm that files a Register showing eight critical vendor relationships has not answered the question a board needs answered: if the worst 1% of years occurs, how much does this dependency structure cost?
+**Headline results.** The `r n_first` first-tier dependencies form `r n_domains` failure domains. Simulated annual loss has a mean of `r eur_m(s_base["mean"])`, a 95th percentile (VaR 95) of `r eur_m(s_base["var95"])` and a 99th percentile (VaR 99) of `r eur_m(s_base["var99"])`. Three results matter for how to read those figures:
 
-This project answers that question for a representative €35B AUM EU-domiciled asset manager. It constructs the firm's ICT dependency graph using the DORA Article 3(22) criticality taxonomy, maps that graph against the November 2025 CTPP designation list, calibrates outage frequency and duration distributions from public incident histories, and runs a frequency–severity Monte Carlo simulation to produce a full annualized business interruption loss (BIL) distribution. The model's central finding is specific: eight vendor entries in the Register collapse to five independent failure domains. The correlation structure those domains imply — in particular, the hidden shared dependency on AWS created by a sub-outsourced trading platform — produces a VaR 99 that is materially higher than the figure a naive independent-vendor model would estimate. That gap is the quantitative cost of treating the Register as a sufficient risk management tool rather than a necessary starting point.
+- Seeing the shared dependencies does **not** by itself raise the loss here. VaR 99 is `r eur_m(abs(structure_effect))` `r direction(structure_effect)` than in a model that treats each Register entry as independent. Assumed correlation between providers then adds `r eur_m(correlation_effect)`.
+- Incident handling and regulatory cost, not lost revenue, make up `r pct(reg_share_tail)` of losses in the worst 1% of years.
+- Most inputs are assumptions. Only `r n_qualifying` incidents in the 36-month window meet the inclusion rule, so these figures show how the model behaves, not what the firm should expect.
 
 ## The DORA Concentration Risk Framework
 
@@ -152,7 +245,7 @@ kable(
   dora_framework,
   format    = "html",
   digits    = 3,
-  caption   = "Table 1: DORA Concentration Risk Requirements and Model Representation",
+  caption   = "DORA Concentration Risk Requirements and Model Representation",
   col.names = c("DORA Requirement", "Instrument", "Model Representation")
 ) |>
   kable_styling(
@@ -176,893 +269,366 @@ Core banking and trading software, such as Murex, Temenos or Finastra, raises a 
 
 ## The Dependency Network
 
-The firm modeled throughout this project is a €35B AUM EU-domiciled asset manager authorised to manage UCITS and AIF funds under the relevant EU directives. The firm is a direct participant in Euroclear, a SWIFT direct participant for interbank messaging, and co-locates network equipment at Equinix FR2 for direct exchange connectivity. Its primary cloud infrastructure runs on AWS EU, with Microsoft Azure providing the identity layer and hosting a third-party regulatory reporting platform under a sub-outsourcing arrangement.
+The modeled firm manages UCITS and alternative investment funds. It is a direct Euroclear participant and a SWIFT participant, co-locates network equipment at Equinix FR2, runs its main workloads on AWS, uses Azure for identity, and takes market data from Bloomberg. Two vendors depend on a cloud provider underneath: a trading platform on AWS and a regulatory reporting platform on Azure. Both sub-outsourced links are illustrative.
 
-The dependency graph encodes this footprint as a directed edge list: edges point from the dependent node toward the dependency, so the firm is the root of the graph and the CTPP nodes are its terminal leaves. This direction enables the propagation logic in the simulation: to determine which services an AWS outage impairs, the algorithm reverses the graph and traverses from the AWS node upward to the firm, collecting every node in the path. The sub-outsourced edges — TradeSaaS depending on AWS, RegReportSaaS depending on Azure — are the structural elements that make the hidden dependencies visible.
+Edges point from the dependent node to the dependency. To find what an outage takes down, the model follows the edges backwards from the provider.
 
 ```{r}
 #| label: fig-dependency-network
-#| fig-cap: "ICT dependency graph for the representative EU asset manager. Directed edges point from the dependent node toward the dependency (firm at top, CTPPs at leaves). Node color encodes designation status: dark midnight blue nodes are ESA-designated CTPPs (November 2025); royal blue nodes are direct vendor relationships; light grey is the firm itself. Edge color encodes criticality: Critical or Important Function (CIF) edges in blue; non-CIF in grey. The two sub-outsourced edges — TradeSaaS to AWS and RegReportSaaS to Azure — are the structural elements that collapse 8 vendor entries to 5 independent failure domains."
+#| fig-cap: "ICT dependency graph. Arrows point from the dependent node to the dependency. Dashed arrows are sub-outsourced links."
 #| fig-height: 7
 
-set.seed(42)
+set.seed(p[["MC_SEED"]])
+roles <- c(firm = "Modeled firm", ctpp = "Designated CTPP",
+  fmi = "Critical infrastructure, not a CTPP", vendor = "Other vendor")
 
-# Node display attributes
-g_tidy <- g_tidy |>
-  tidygraph::activate(nodes) |>
+g_tidy <- as_tbl_graph(g) |>
+  activate(nodes) |>
+  mutate(role = factor(case_when(
+    node_type == "firm" ~ roles[["firm"]],
+    ctpp_designated ~ roles[["ctpp"]],
+    critical_fmi ~ roles[["fmi"]],
+    .default = roles[["vendor"]]
+  ), levels = roles)) |>
+  activate(edges) |>
   mutate(
-    display_label = name,
-    fill_color = case_when(
-      node_type == "firm"   ~ brand_surface,
-      ctpp_designated       ~ "#003366",    # Dark Midnight Blue — designated CTPPs
-      TRUE                  ~ "#4169E1"     # Royal Blue — non-CTPP direct vendors
-    ),
-    text_color = case_when(
-      node_type == "firm"   ~ brand_text,
-      ctpp_designated       ~ "#FFFFFF",
-      TRUE                  ~ "#FFFFFF"
-    ),
-    node_size = case_when(
-      node_type == "firm"   ~ 14,
-      ctpp_designated       ~ 10,
-      TRUE                  ~ 8
-    )
-  ) |>
-  tidygraph::activate(edges) |>
-  mutate(
-    edge_color = if_else(criticality == "CIF", "#4169E1", "#AAAAAA"),
-    edge_ltype = if_else(edge_type == "sub_outsourced", "dashed", "solid")
+    criticality_label = if_else(criticality == "CIF", "CIF", "Non-CIF"),
+    link = if_else(edge_type == "sub_outsourced", "Sub-outsourced", "Direct")
   )
 
-p_network <- ggraph(g_tidy, layout = "sugiyama") +
-  geom_edge_link(
-    aes(color = edge_color, linetype = edge_ltype),
+ggraph(g_tidy, layout = "sugiyama") +
+  geom_edge_link(aes(color = criticality_label, linetype = link),
     arrow = arrow(length = unit(3, "mm"), type = "closed"),
-    end_cap = circle(5, "mm"),
-    linewidth = 0.7,
-    alpha = 0.85
-  ) +
-  geom_node_point(
-    aes(size = node_size, fill = fill_color),
-    shape = 21, color = "white", stroke = 0.8
-  ) +
-  geom_node_label(
-    aes(label = display_label, color = text_color),
-    size = 3.2, fontface = "bold",
-    fill = NA, label.size = 0,
-    nudge_y = 0.15
-  ) +
-  scale_edge_color_identity() +
-  scale_edge_linetype_identity() +
-  scale_fill_identity() +
-  scale_color_identity() +
-  scale_size_identity() +
-  labs(
-    caption = paste0(
-      "Node colors: dark midnight blue = ESA-designated CTPP  |  ",
-      "royal blue = non-CTPP direct vendor  |  ",
-      "light grey = firm (root)\n",
-      "Edge style: solid = direct contract  |  ",
-      "dashed = sub-outsourced dependency (RTS 2025/532 scope)"
-    )
-  ) +
+    end_cap = circle(12, "mm"), linewidth = 0.7) +
+  geom_node_point(aes(fill = role), shape = 21, color = "white", size = 9) +
+  geom_node_label(aes(label = name), nudge_y = 0.17, size = 3.4, fontface = "bold", fill = "#FEFEFA") +
+  scale_fill_manual(values = setNames(c("#D9D9D9", "#003366", "#B8860B", "#4169E1"), roles), name = NULL) +
+  scale_edge_color_manual(values = c(CIF = "#4169E1", `Non-CIF` = "#AAAAAA"), name = NULL) +
+  scale_edge_linetype_manual(values = c(Direct = "solid", `Sub-outsourced` = "dashed"), name = NULL) +
   theme_void() +
-  theme(
-    plot.caption     = element_text(size = 9, color = "#6E6E73",
-                                    hjust = 0.5, margin = margin(t = 10)),
-    plot.background  = element_rect(fill = "#FEFEFA", color = NA)
-  )
-
-p_network
+  theme(legend.position = "bottom", legend.box = "vertical",
+    plot.background = element_rect(fill = "#FEFEFA", color = NA))
 ```
 
 ### Failure Domain Analysis
 
-A failure domain, as used in this model, is the set of firm-level services that share a common underlying CTPP dependency — directly or through a sub-outsourcing chain. Two vendors belong to the same failure domain when an outage at their shared CTPP impairs both simultaneously. The domain count, not the vendor count, is the correct metric for concentration risk assessment under Article 28.
+A failure domain is a set of first-tier dependencies that share an underlying provider. Counting all `r n_first` first-tier dependencies of the firm gives `r n_domains` domains, a ratio of `r sprintf("%.2f", n_first / n_domains)`.
+
+A count treats all domains alike, so the model also computes a Herfindahl-Hirschman index (HHI, the sum of squared shares, where higher means more concentrated). By number of CIF services, the index is `r sprintf("%.3f", hhi_domains)` across domains against `r sprintf("%.3f", hhi_register)` if every vendor were separate. By expected loss it is `r sprintf("%.3f", hhi_loss)`.
 
 ```{r}
 #| label: tbl-failure-domains
-#| echo: true
 
-kable(
-  failure_domains |>
-    select(domain_id, provider, services_at_risk, n_services, contains_cif) |>
-    mutate(contains_cif = if_else(contains_cif, "Yes", "No")),
-  format    = "html",
-  digits    = 3,
-  caption   = "Table 2: Failure domains. Each row is a set of first-tier dependencies that share an underlying provider.",
-  col.names = c("Domain", "Underlying provider", "Services at Risk",
-                "Services Affected", "Contains CIF")
-) |>
-  kable_styling(
-    bootstrap_options = c("striped", "hover", "condensed"),
-    full_width        = TRUE,
-    position          = "left",
-    font_size         = 13
-  ) |>
-  column_spec(1, bold = TRUE, width = "8%") |>
-  column_spec(2, width = "15%") |>
-  column_spec(3, width = "40%") |>
-  column_spec(4, width = "17%") |>
-  column_spec(5, width = "20%") |>
-  row_spec(0, bold = TRUE)
+failure_domains |>
+  mutate(contains_cif = if_else(contains_cif, "Yes", "No")) |>
+  select(domain_id, provider, services_at_risk, n_services, n_cif, contains_cif) |>
+  house_table(
+    col.names = c("Domain", "Underlying provider", "Services at risk", "Services", "CIF services", "Contains CIF"),
+    caption = "Failure domains, derived from the dependency graph."
+  )
 ```
-
-The 1.6× concentration ratio — 8 vendors divided by 5 failure domains — understates the true concentration effect because it counts domains rather than weighting them by tail loss contribution. The AWS domain is disproportionately consequential: it is the only domain that impairs a CIF service through a sub-outsourced path. TradeSaaS, which appears as an independent entry in the firm's Register, has no redundant infrastructure arrangement separate from its AWS tenancy. A major AWS EU outage therefore simultaneously impairs the firm's portfolio management system (its direct AWS workload) and its order management capability (through TradeSaaS's AWS dependency). The Register records two entries; the simulation sees one correlated event.
 
 ## Data and Parameter Calibration
 
-All model parameters derive from publicly accessible sources. Every value entering the simulation is traceable to a cited document, and every assumption made in the absence of a directly published figure is stated explicitly with a documented rationale. No proprietary data, internal loss histories, or undocumented judgment calls are embedded in the code.
+`data/parameters.csv` is the single source for every input. Each row is labelled: `empirical` (computed from incident data), `derived` (computed from incident data with a stated prior), `regulatory` (a threshold set in law) or `structured` (an assumption).
 
 ### Incident data
 
-Outage frequency and duration parameters for the six Tier A providers are derived from machine-readable public incident histories. The three hyperscale cloud providers (AWS, Azure, GCP) publish structured status feeds that are the primary source for their Poisson rate estimates. Equinix, SAP Cloud, and Salesforce EU contribute smaller incident samples from their respective public status pages. SWIFT, Euroclear, and Clearstream are Tier B providers: their incident logs are manually reconstructed from ESA and national competent authority oversight reports, public corporate disclosures, and trade press coverage of specific incidents. Table 3 summarizes the data for each provider.
+The observation window is the 36 months before `r format(as_of_date(params), "%e %B %Y")`. An incident counts only if it is a partial or full outage (degraded service is excluded), affects the EU (an EU region or facility, or a global service), and can be traced to an incident-specific source. Rows that fail the last test remain in the data files, marked as excluded.
+
+This rule leaves very little evidence. None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.
 
 ```{r}
 #| label: tbl-incident-data
-#| echo: true
 
-# Load all incident CSVs and compute summary statistics
-incident_files <- list(
-  AWS        = "data/aws_incidents.csv",
-  Azure      = "data/azure_incidents.csv",
-  GCP        = "data/gcp_incidents.csv",
-  Equinix    = "data/equinix_incidents.csv",
-  SAP        = "data/sap_incidents.csv",
-  Salesforce = "data/salesforce_incidents.csv",
-  SWIFT      = "data/swift_incidents.csv",
-  Euroclear  = "data/euroclear_incidents.csv",
-  Clearstream= "data/clearstream_incidents.csv"
+basis <- c(
+  AWS = "Posterior mean, no events", Azure = "Assumption", Equinix = "Assumption",
+  SWIFT = "Observed rate", Euroclear = "Observed rate"
 )
-
-WINDOW_YEARS <- 3.0
-
-# Known tier for each provider — used as fallback when CSV has 0 rows
-provider_tier_fallback <- c(
-  AWS = "A", Azure = "A", GCP = "A", Equinix = "A", SAP = "A",
-  Salesforce = "A", SWIFT = "B", Euroclear = "B", Clearstream = "B"
-)
-
-incident_summary <- map_dfr(names(incident_files), function(nm) {
-  df <- read_csv(incident_files[[nm]], show_col_types = FALSE)
-
-  # Use file content for tier if rows exist; fall back to known lookup
-  tier <- if (nrow(df) > 0 && !is.na(df$data_tier[1])) {
-    as.character(df$data_tier[1])
-  } else {
-    provider_tier_fallback[[nm]]
-  }
-
-  n_in_window <- if (nrow(df) > 0) {
-    ts <- suppressWarnings(as_datetime(df$start_ts, tz = "UTC"))
-    sum(ts >= (Sys.time() - years(3)), na.rm = TRUE)
-  } else 0
-
-  lambda <- n_in_window / WINDOW_YEARS
-  p50 <- if (nrow(df) > 0 && any(!is.na(df$duration_hours))) {
-    quantile(df$duration_hours, 0.50, na.rm = TRUE)
-  } else NA_real_
-  p90 <- if (nrow(df) > 0 && any(!is.na(df$duration_hours))) {
-    quantile(df$duration_hours, 0.90, na.rm = TRUE)
-  } else NA_real_
-
-  tibble(
-    Provider       = nm,
-    Tier           = tier,
-    `N (window)`   = n_in_window,
-    `Lambda (est)` = round(lambda, 3),
-    `P50 dur (h)`  = round(p50, 1),
-    `P90 dur (h)`  = round(p90, 1)
-  )
-})
-
-kable(
-  incident_summary,
-  format    = "html",
-  digits    = 3,
-  caption   = "Table 3: Incident Data Summary — 36-Month Observation Window. Lambda is the empirical Poisson rate estimate (incidents per year) over the 36-month window. Duration percentiles feed the log-normal parameterization for the severity layer. AWS and GCP have zero recorded EU incidents in the window; their lambda values are set via structured assumption in parameters.csv. Tier B providers (SWIFT, Euroclear, Clearstream) have duration parameters set via structured assumption because their outage duration data is not published at the granularity required for log-normal fitting."
-) |>
-  kable_styling(
-    bootstrap_options = c("striped", "hover", "condensed"),
-    full_width        = TRUE,
-    position          = "left",
-    font_size         = 13
+stats |>
+  transmute(
+    Provider = provider, Tier = tier, Listed = n_listed, Qualifying = n,
+    `Observed rate` = round(lambda, 3),
+    `Exact 95% interval` = sprintf("%.2f to %.2f", lower, upper),
+    `Rate used` = map_chr(toupper(provider), \(x) {
+      if (x %in% c("AWS", "AZURE", "EQUINIX", "SWIFT", "EUROCLEAR")) {
+        sprintf("%.3f", par_get(p, paste0(x, "_LAMBDA")))
+      } else "Not modeled"
+    }),
+    Basis = coalesce(basis[provider], "Not modeled")
   ) |>
-  column_spec(1, bold = TRUE, width = "16%") |>
-  column_spec(2, width = "8%") |>
-  row_spec(which(incident_summary$Tier == "B"), italic = TRUE)
+  house_table(caption = "Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures.")
 ```
+
+The AWS rate uses a Gamma-Poisson posterior with a Jeffreys prior: (events + 0.5) / 3 years, or `r sprintf("%.3f", p[["AWS_LAMBDA"]])` with no events. Zero events in three years still allows a rate of about `r sprintf("%.1f", stats::qgamma(0.95, 1, 3))` per year at 95% one-sided confidence, so the sensitivity range extends to 1.0. Bloomberg has no collected incident data and is set by assumption.
 
 ### Parameter table
 
 ```{r}
-#| label: load-parameters
-#| echo: true
+#| label: tbl-parameters
 
-params_raw <- read_csv("data/parameters.csv", show_col_types = FALSE)
-
-# Required parameter IDs — render will halt if any are absent
-required_ids <- c(
-  "MC_TRIALS", "MC_SEED",
-  "AWS_LAMBDA",   "AWS_DUR_P50",   "AWS_DUR_P90",
-  "AZURE_LAMBDA", "AZURE_DUR_P50", "AZURE_DUR_P90",
-  "GCP_LAMBDA",   "GCP_DUR_P50",   "GCP_DUR_P90",
-  "EQUINIX_LAMBDA","EQUINIX_DUR_P50","EQUINIX_DUR_P90",
-  "SWIFT_LAMBDA", "EUROCLEAR_LAMBDA",
-  "BIL_RATE_AUM", "REGULATORY_COST_P50", "REGULATORY_COST_P90",
-  "COPULA_THETA", "COPULA_THETA_SETTLEMENT"
-)
-
-missing_ids <- setdiff(required_ids, params_raw$parameter_id)
-if (length(missing_ids) > 0) {
-  stop("parameters.csv missing required IDs: ", paste(missing_ids, collapse = ", "))
-}
-
-message("parameters.csv loaded — ", nrow(params_raw), " rows")
-
-get_param <- function(id) {
-  params_raw |> filter(parameter_id == id) |> pull(value_numeric)
-}
-
-kable(
-  params_raw |>
-    select(parameter_id, description, value_numeric,
-           distribution, source_citation, data_tier, uncertainty_note),
-  format    = "html",
-  digits    = 3,
-  caption   = "Table 4: Simulation Parameters — Single Source of Truth. All numeric values are read from this table at render time; no values are hardcoded in simulation code. Parameters flagged data_tier = 'structured' are documented assumptions in the absence of empirical calibration data; their uncertainty_note column records the rationale and the sensitivity range tested in Section 3.8.",
-  col.names = c("Parameter ID", "Description", "Value", "Distribution",
-                "Source", "Tier", "Uncertainty Note")
-) |>
-  kable_styling(
-    bootstrap_options = c("striped", "hover", "condensed"),
-    full_width        = TRUE,
-    position          = "left",
-    font_size         = 13
+params |>
+  mutate(
+    value = map_chr(value_numeric, \(x) format(signif(x, 8), big.mark = ",", scientific = FALSE, trim = TRUE)),
+    value = if_else(parameter_id %in% c("AS_OF_DATE", "MC_SEED"), as.character(value_numeric), value),
+    range = if_else(is.na(low), "", paste(format(low, scientific = FALSE, trim = TRUE, drop0trailing = TRUE), "to", format(high, scientific = FALSE, trim = TRUE, drop0trailing = TRUE)))
   ) |>
-  column_spec(1, bold = TRUE, width = "18%") |>
-  column_spec(2, width = "22%") |>
-  column_spec(3, width = "8%") |>
-  column_spec(4, width = "12%") |>
-  column_spec(5, width = "18%") |>
-  column_spec(6, width = "7%") |>
-  column_spec(7, width = "15%")
+  mutate(uncertainty_note = coalesce(uncertainty_note, "")) |>
+  select(parameter_id, description, value, range, data_tier, source_citation, uncertainty_note) |>
+  house_table(
+    col.names = c("Parameter", "Description", "Value", "Tested range", "Basis", "Source", "Note"),
+    caption = "All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis."
+  )
 ```
 
-The log-normal parameters for each provider's outage duration distribution are back-solved from the empirical P50 and P90 values using the same closed-form equations as the ransomware project that preceded this work. Given two percentile anchors $P_{50}$ and $P_{90}$:
-
-$$\mu = \ln(P_{50})$$
-
-$$\sigma = \frac{\ln(P_{90}) - \ln(P_{50})}{z_{90}}$$
-
-where $z_{90} \approx 1.282$ is the standard normal quantile at the 90th percentile. This back-solve is performed once at the top of the simulation chunk and cached as scalar constants — one $\mu$ and $\sigma$ pair per provider — so the parameterization is fully transparent. Providers for which duration data is unavailable (SWIFT, Euroclear, Clearstream) use structured assumptions documented in the `uncertainty_note` column of Table 4.
-
-The business interruption loss (BIL) rate derivation deserves explicit documentation. No public benchmark exists for per-hour BIL at a €35B AUM asset manager, so the rate is derived from first principles: €35B AUM × 37.5 bps blended management fee / 8,760 hours per year ≈ €1,490 per hour. This is the revenue forgone per hour of service impairment. It represents a lower bound — it excludes regulatory notification costs, reputational effects, and client redemption pressure — but it is the component that is directly derivable from public fee data and is therefore the most defensible anchor for the simulation. The sensitivity analysis in Section 3.8 tests the model across BIL rates from €750 to €2,500 per hour.
+Outage duration is log-normal. With a median $P_{50}$ and 90th percentile $P_{90}$, $\mu = \ln P_{50}$ and $\sigma = (\ln P_{90} - \ln P_{50}) / z_{90}$, where $z_{90} \approx 1.282$. A floor of `r p[["SIGMA_FLOOR"]]` on $\sigma$ prevents near-fixed durations. Euroclear has one observation, so its $\sigma$ is set directly.
 
 ## The Loss Model
 
-The simulation has three sequential layers. The frequency layer determines how many outages occur at each CTPP in a given simulated year. The propagation layer converts CTPP outages into impaired firm services by traversing the dependency graph. The severity layer converts service impairments into euro-denominated BIL.
+### What the loss measures
 
-### Frequency layer
+The revenue loss is a proxy: the management fee accrued over the hours a service is down, €`r comma(p[["FIRM_AUM_EUR"]] / 1e9)` billion × `r p[["BLENDED_FEE_BPS"]]` basis points / `r comma(p[["HOURS_PER_YEAR"]])` hours = `r eur(bil_rate(p))` per hour. Fees accrue on assets under management and are not actually forgone during a short outage, so this stands in for interruption losses that the model does not estimate directly. It excludes trade errors and missed execution, settlement-fail penalties and buy-ins, compensation for late net asset values, overtime and vendor costs, and redemptions after a visible failure.
 
-Each in-scope CTPP draws independently from a Poisson distribution with the calibrated lambda in each simulation trial. For the AWS, Azure, and Equinix cluster — which share physical co-location exposure at Equinix FR2 and common internet routing dependencies — draws are not independent. A Gaussian copula with correlation parameter `COPULA_THETA` generates correlated uniform marginals that are then back-transformed through the Poisson inverse CDF to produce correlated frequency draws. The correlation parameter is a structured assumption (base case: 0.35), not empirically derived, and is the primary sensitivity parameter in Section 3.8.
+### Frequency
 
-SWIFT and Euroclear are treated as independent of the cloud cluster but correlated with each other through shared settlement-cycle timing: an event affecting one is more likely to co-occur with the other during high-volume settlement periods. A second copula block (`COPULA_THETA_SETTLEMENT`, base case: 0.40) captures this relationship.
+Each provider's number of outages in a year is Poisson. AWS, Azure and Equinix are linked by a Gaussian copula with latent correlation `r p[["COPULA_THETA"]]`, and SWIFT and Euroclear by one with `r p[["COPULA_THETA_SETTLEMENT"]]`. Both values are assumptions; no data here can calibrate them. The co-location at FR2 is the firm's own and does not make AWS and Azure depend on Equinix.
 
-### Propagation layer
-
-For each simulated CTPP outage, the dependency graph — stored as the pre-built `igraph` object loaded in the setup chunk — is traversed using a reversed-graph `subcomponent()` call. The function returns all firm-level services that depend on the affected CTPP, directly or through sub-outsourcing chains, without iterating over service nodes. This single traversal per outage event keeps the simulation runtime manageable at 100,000 trials. A service is marked "impaired" for the duration of the CTPP outage in that trial.
-
-### Severity layer
-
-BIL per impaired service per hour of outage is drawn as follows. The base rate is `BIL_RATE_AUM` (€/hour). CIF services receive the full rate; non-CIF services receive 25% of the rate. Outages occurring during the settlement window (09:00–17:30 CET) receive a 1.5× multiplier — the firm's revenue exposure is concentrated in the hours when markets are open and settlement instructions are being processed. The settlement window probability is drawn uniformly over a 24-hour cycle. Outage duration for each event is drawn from the provider's log-normal distribution parameterized from the P50 and P90 anchors. Where duration data is unavailable, the structured assumption documented in Table 4 is used.
-
-Each incident meeting the DORA Article 19 major-incident threshold — defined as duration exceeding 4.0 hours for a CIF service, or 2.0 hours for a payment service — triggers an additional regulatory notification and remediation cost draw from a log-normal distribution parameterized from `REGULATORY_COST_P50` and `REGULATORY_COST_P90`. Annual total BIL in each trial is the sum of per-incident BIL and regulatory costs across all impaired services.
+The latent correlation is not the correlation between incident counts, which is much weaker at these low rates.
 
 ```{r}
-#| label: simulation
+#| label: tbl-induced-correlation
 
-# ---------------------------------------------------------------------------
-# Pull parameters
-# ---------------------------------------------------------------------------
-n_trials  <- as.integer(get_param("MC_TRIALS"))
-mc_seed   <- as.integer(get_param("MC_SEED"))
-
-# Poisson lambdas
-lambda <- list(
-  AWS        = get_param("AWS_LAMBDA"),
-  AZURE      = get_param("AZURE_LAMBDA"),
-  GCP        = get_param("GCP_LAMBDA"),
-  EQUINIX    = get_param("EQUINIX_LAMBDA"),
-  SWIFT      = get_param("SWIFT_LAMBDA"),
-  EUROCLEAR  = get_param("EUROCLEAR_LAMBDA")
-)
-
-# Duration log-normal parameters — back-solved from P50 / P90 anchors
-z90 <- qnorm(0.90)
-
-dur_params <- list(
-  AWS        = list(mu = log(get_param("AWS_DUR_P50")),
-                    sg = (log(get_param("AWS_DUR_P90")) -
-                          log(get_param("AWS_DUR_P50"))) / z90),
-  AZURE      = list(mu = log(get_param("AZURE_DUR_P50")),
-                    sg = (log(get_param("AZURE_DUR_P90")) -
-                          log(get_param("AZURE_DUR_P50"))) / z90),
-  GCP        = list(mu = log(get_param("GCP_DUR_P50")),
-                    sg = (log(get_param("GCP_DUR_P90")) -
-                          log(get_param("GCP_DUR_P50"))) / z90),
-  EQUINIX    = list(mu = log(get_param("EQUINIX_DUR_P50")),
-                    sg = (log(get_param("EQUINIX_DUR_P90")) -
-                          log(get_param("EQUINIX_DUR_P50"))) / z90),
-  SWIFT      = list(mu = log(get_param("SWIFT_DUR_P50")),
-                    sg = (log(get_param("SWIFT_DUR_P90")) -
-                          log(get_param("SWIFT_DUR_P50"))) / z90),
-  EUROCLEAR  = list(mu = log(get_param("EUROCLEAR_DUR_P50")),
-                    sg = (log(get_param("EUROCLEAR_DUR_P90")) -
-                          log(get_param("EUROCLEAR_DUR_P50"))) / z90)
-)
-
-# BIL parameters
-bil_rate          <- get_param("BIL_RATE_AUM")
-cif_multiplier    <- 1.0
-non_cif_mult      <- 0.25
-settlement_mult   <- 1.5
-settlement_prob   <- 8.5 / 24   # 09:00–17:30 CET = 8.5 hours
-
-# Regulatory cost log-normal
-reg_p50 <- get_param("REGULATORY_COST_P50")
-reg_p90 <- get_param("REGULATORY_COST_P90")
-reg_mu  <- log(reg_p50)
-reg_sg  <- (log(reg_p90) - log(reg_p50)) / z90
-
-# Article 19 thresholds
-cif_threshold_h     <- 4.0
-payment_threshold_h <- 2.0
-
-# Copula correlation parameters
-theta_cloud      <- get_param("COPULA_THETA")
-theta_settlement <- get_param("COPULA_THETA_SETTLEMENT")
-
-# ---------------------------------------------------------------------------
-# Dependency graph structures (pre-computed for simulation performance)
-# ---------------------------------------------------------------------------
-g_rev <- reverse_edges(g)
-
-# Map: CTPP name -> vector of firm services it can impair
-ctpp_impact_map <- local({
-  firm_services <- dep_graph |>
-    filter(from_node == "FIRM") |>
-    pull(to_node)
-  ctpp_nodes_sim <- c("AWS","AZURE","GCP","EQUINIX","SWIFT","EUROCLEAR")
-  map(ctpp_nodes_sim, function(ctpp) {
-    if (!ctpp %in% V(g_rev)$name) return(character(0))
-    impacted <- subcomponent(g_rev, ctpp, mode = "out")$name
-    intersect(impacted, firm_services)
-  }) |> set_names(ctpp_nodes_sim)
-})
-
-# Map: service -> criticality (CIF or non_CIF)
-service_criticality <- dep_graph |>
-  filter(from_node == "FIRM") |>
-  select(to_node, criticality) |>
-  deframe()
-
-# Map: service -> payment service flag (for Article 19 threshold)
-payment_services <- c("EUROCLEAR", "SWIFT")
-
-# ---------------------------------------------------------------------------
-# Gaussian copula frequency draws
-# ---------------------------------------------------------------------------
-set.seed(mc_seed)
-
-# Cloud cluster: AWS, AZURE, EQUINIX
-sigma_cloud <- matrix(theta_cloud, 3, 3); diag(sigma_cloud) <- 1
-cop_cloud   <- normalCopula(param = P2p(sigma_cloud), dim = 3, dispstr = "un")
-u_cloud     <- rCopula(n_trials, cop_cloud)   # n_trials × 3 uniform marginals
-
-n_aws     <- qpois(u_cloud[,1], lambda$AWS)
-n_azure   <- qpois(u_cloud[,2], lambda$AZURE)
-n_equinix <- qpois(u_cloud[,3], lambda$EQUINIX)
-
-# GCP: independent
-n_gcp <- rpois(n_trials, lambda$GCP)
-
-# Settlement cluster: SWIFT, EUROCLEAR
-sigma_sett <- matrix(c(1, theta_settlement, theta_settlement, 1), 2, 2)
-cop_sett   <- normalCopula(param = theta_settlement, dim = 2)
-u_sett     <- rCopula(n_trials, cop_sett)
-
-n_swift     <- qpois(u_sett[,1], lambda$SWIFT)
-n_euroclear <- qpois(u_sett[,2], lambda$EUROCLEAR)
-
-# Frequency matrix: rows = trials, cols = CTPPs
-freq_matrix <- cbind(n_aws, n_azure, n_gcp, n_equinix, n_swift, n_euroclear)
-colnames(freq_matrix) <- c("AWS","AZURE","GCP","EQUINIX","SWIFT","EUROCLEAR")
-
-# ---------------------------------------------------------------------------
-# Core simulation — per trial
-# ---------------------------------------------------------------------------
-simulate_trial <- function(freq_row) {
-  total_bil <- 0
-  total_reg <- 0
-
-  for (ctpp in names(freq_row)) {
-    n_events <- freq_row[[ctpp]]
-    if (n_events == 0L) next
-
-    services <- ctpp_impact_map[[ctpp]]
-    if (length(services) == 0) next
-
-    dp <- dur_params[[ctpp]]
-
-    for (e in seq_len(n_events)) {
-      # Duration draw from provider log-normal
-      dur_h <- rlnorm(1, meanlog = dp$mu, sdlog = dp$sg)
-      dur_h <- max(0.1, dur_h)   # floor at 6 minutes
-
-      # Settlement window timing
-      in_window  <- runif(1) < settlement_prob
-      time_mult  <- if (in_window) settlement_mult else 1.0
-
-      for (svc in services) {
-        crit       <- service_criticality[[svc]] %||% "non_CIF"
-        crit_mult  <- if (crit == "CIF") cif_multiplier else non_cif_mult
-        bil        <- bil_rate * dur_h * crit_mult * time_mult
-        total_bil  <- total_bil + bil
-
-        # Article 19 regulatory cost
-        threshold <- if (svc %in% payment_services) payment_threshold_h
-                     else cif_threshold_h
-        if (crit == "CIF" && dur_h > threshold) {
-          total_reg <- total_reg + rlnorm(1, meanlog = reg_mu, sdlog = reg_sg)
-        }
-      }
-    }
-  }
-
-  c(bil = total_bil, reg = total_reg)
-}
-
-# Run — vapply for performance
-results_matrix <- vapply(
-  seq_len(n_trials),
-  function(i) simulate_trial(freq_matrix[i, ]),
-  numeric(2)
-)
-
-bil_vec <- results_matrix["bil", ]
-reg_vec <- results_matrix["reg", ]
-total_vec <- bil_vec + reg_vec
-
-# ---------------------------------------------------------------------------
-# Sensitivity simulations — held in memory for Section 3.8
-# ---------------------------------------------------------------------------
-
-# Sensitivity A: copula theta 0.0 (naive independent) vs base case vs 0.70
-run_with_theta <- function(theta_c, theta_s) {
-  set.seed(mc_seed)
-  s_cloud <- matrix(theta_c, 3, 3); diag(s_cloud) <- 1
-  uc <- if (theta_c == 0) {
-    matrix(runif(n_trials * 3), n_trials, 3)
-  } else {
-    rCopula(n_trials, normalCopula(param = P2p(s_cloud), dim = 3, dispstr = "un"))
-  }
-  us <- if (theta_s == 0) {
-    matrix(runif(n_trials * 2), n_trials, 2)
-  } else {
-    rCopula(n_trials, normalCopula(param = theta_s, dim = 2))
-  }
-  fm <- cbind(
-    qpois(uc[,1], lambda$AWS),   qpois(uc[,2], lambda$AZURE),
-    rpois(n_trials, lambda$GCP), qpois(uc[,3], lambda$EQUINIX),
-    qpois(us[,1], lambda$SWIFT), qpois(us[,2], lambda$EUROCLEAR)
-  )
-  colnames(fm) <- c("AWS","AZURE","GCP","EQUINIX","SWIFT","EUROCLEAR")
-  r <- vapply(seq_len(n_trials),
-              function(i) simulate_trial(fm[i,]), numeric(2))
-  r["bil",] + r["reg",]
-}
-
-total_naive  <- run_with_theta(0.0, 0.0)
-total_high   <- run_with_theta(0.70, 0.65)
-
-# Sensitivity B: BIL rate ±50%
-run_with_bil <- function(bil_mult) {
-  bil_rate_s <<- bil_rate * bil_mult
-  r <- vapply(seq_len(n_trials),
-    function(i) {
-      # Inline to pick up modified bil_rate_s
-      total_b <- 0; total_r <- 0
-      for (ctpp in colnames(freq_matrix)) {
-        n_ev <- freq_matrix[i, ctpp]
-        if (n_ev == 0L) next
-        svcs <- ctpp_impact_map[[ctpp]]
-        if (length(svcs) == 0) next
-        dp <- dur_params[[ctpp]]
-        for (e in seq_len(n_ev)) {
-          dur_h <- max(0.1, rlnorm(1, dp$mu, dp$sg))
-          tm    <- if (runif(1) < settlement_prob) settlement_mult else 1.0
-          for (svc in svcs) {
-            cm <- if ((service_criticality[[svc]] %||% "non_CIF") == "CIF")
-                    1.0 else 0.25
-            total_b <- total_b + bil_rate_s * dur_h * cm * tm
-          }
-        }
-      }
-      c(total_b, total_r)
-    }, numeric(2))
-  r[1,] + r[2,]
-}
-
-total_bil_low  <- run_with_bil(0.5)
-total_bil_high <- run_with_bil(1.5)
-bil_rate_s     <- bil_rate   # restore
-
-# ---------------------------------------------------------------------------
-# Summary statistics
-# ---------------------------------------------------------------------------
-var_summary <- tibble(
-  Metric = c("Mean BIL","Median (P50)","VaR 75","VaR 95","VaR 99"),
-  `Total BIL + Regulatory` = c(
-    mean(total_vec),
-    quantile(total_vec, 0.50),
-    quantile(total_vec, 0.75),
-    quantile(total_vec, 0.95),
-    quantile(total_vec, 0.99)
-  ),
-  `Direct BIL` = c(
-    mean(bil_vec),
-    quantile(bil_vec, 0.50),
-    quantile(bil_vec, 0.75),
-    quantile(bil_vec, 0.95),
-    quantile(bil_vec, 0.99)
-  ),
-  `Regulatory Cost` = c(
-    mean(reg_vec),
-    quantile(reg_vec, 0.50),
-    quantile(reg_vec, 0.75),
-    quantile(reg_vec, 0.95),
-    quantile(reg_vec, 0.99)
-  )
-)
+thetas <- sort(unique(c(0, p[["COPULA_THETA"]], 0.5, 0.7)))
+tibble(
+  `Latent correlation` = thetas,
+  `AWS and Azure counts` = map_dbl(thetas, induced_count_correlation,
+    lambda_a = p[["AWS_LAMBDA"]], lambda_b = par_get(p, "AZURE_LAMBDA"), p = p),
+  `SWIFT and Euroclear counts` = map_dbl(thetas, induced_count_correlation,
+    lambda_a = p[["SWIFT_LAMBDA"]], lambda_b = p[["EUROCLEAR_LAMBDA"]], p = p)
+) |>
+  house_table(digits = 2, caption = "Correlation of annual incident counts implied by each latent correlation, at the rates used.")
 ```
+
+### Propagation and revenue
+
+An outage impairs every first-tier service that depends on the provider, directly or through a vendor. The firm's revenue is charged **once per incident**, however many services are down: the full rate if any is a critical or important function (CIF), and `r pct(p[["NONCIF_WEIGHT"]])` of it otherwise. Hours that fall inside the business-day settlement window (`r sprintf("%02d:00", as.integer(p[["WINDOW_START_H"]]))` to 17:30 CET) are weighted `r p[["SETTLEMENT_MULT"]]` times. Outages at different providers are not checked for overlap in time.
+
+An alternative rule, used as a sensitivity, gives each service a share of revenue (summing to 1) and charges the sum of the impaired shares. This makes losing two services at once worse than losing one.
+
+### Major incidents
+
+Under Delegated Regulation (EU) 2024/1772, an incident is major if it affects critical services and either meets the data-loss threshold or meets two or more other materiality thresholds. The model applies four of them: downtime over `r p[["DOWNTIME_THRESHOLD_H"]]` hours for a service supporting a CIF (or duration over `r p[["DURATION_THRESHOLD_H"]]` hours); economic impact over `r eur(p[["ECON_THRESHOLD_EUR"]])` (lost revenue plus a fixed response cost of `r eur(p[["RESPONSE_FIXED_COST"]])`); clients or counterparts (assumed probability `r pct(p[["P_CLIENT_THRESHOLD"]])`); and two or more Member States (`r pct(p[["P_GEO_SPREAD"]])`, or `r pct(p[["P_GEO_SPREAD_FMI"]])` for SWIFT and Euroclear). Data loss, reputational impact and recurring incidents are not modeled.
+
+Each major incident draws one handling cost, log-normal with median `r eur(p[["REGULATORY_COST_P50"]])` and 90th percentile `r eur(p[["REGULATORY_COST_P90"]])`.
+
+### Comparison models
+
+- **Register-naive:** the two sub-outsourced links are removed. The trading and reporting platforms fail on their own, at the same rate as their host, and nothing is correlated. Each service fails as often as before; only the dependence changes.
+- **Common shock:** instead of the copula, a regional or network event (`r p[["REGIONAL_SHOCK_LAMBDA"]]` per year) can take down AWS, Azure and Equinix together, each with probability `r pct(p[["REGIONAL_SHOCK_P_AWS"]])`. When two or more fail at once, duration is multiplied by `r p[["SIMULTANEITY_DUR_MULT"]]`. Each provider's overall outage rate is unchanged.
+
+All scenarios reuse the same random numbers, so differences between them come from the assumptions rather than sampling noise, apart from the extra independent vendors in the Register-naive model. The code is in `R/model.R`, with tests in `tests/`.
 
 ## Results
 
-The 100,000-trial simulation produces a full distribution of annual BIL outcomes. The four charts below present that distribution from four angles: the overall BIL distribution with direct and regulatory cost decomposition, the exceedance probability curve, the concentration decomposition by CTPP, and the three sensitivity analyses.
-
-### Annual business interruption loss distribution
+### Annual loss distribution
 
 ::: {.callout-note icon="false"}
-## A primer on business interruption loss distributions
+## A primer on loss distributions
 
-A business interruption loss distribution maps the range of total financial losses an institution might absorb in a single year from ICT service disruptions. Rather than predicting one outcome, it displays thousands of simulated years as a curve — revealing not just what a typical year looks like, but how costly the worst 5% or 1% of years could be. For DORA purposes, the tail of this distribution is the relevant planning figure: it is the loss that capital buffers, operational resilience plans, and ICT-related insurance cover must address.
+The chart shows how often each size of annual loss occurs across the simulated years. The right-hand tail holds the rare, expensive years that capital and resilience plans are meant to cover.
 :::
 
 ```{r}
 #| label: fig-bil-distribution
-#| fig-cap: "Annual business interruption loss distribution decomposed into direct BIL and regulatory costs (100,000 trials, base-case copula parameters). Zero-loss years — trials in which no in-scope CTPP experienced an outage — are excluded. VaR 95 and VaR 99 thresholds are marked. The right tail is driven by the combination of outage duration variability and the settlement-window timing multiplier; the longest-duration, settlement-hour events produce the tail losses."
+#| fig-cap: !expr 'paste0("Annual loss in years with at least one incident (", pct(mean(base$total > 0)), " of simulated years). Dashed lines mark VaR 95 and VaR 99 across all years, including those with no loss.")'
 
-plot_df <- tibble(
-  direct     = bil_vec,
-  regulatory = reg_vec,
-  total      = total_vec
-) |>
+tibble(`Lost revenue` = base$bil, `Incident handling` = base$reg, total = base$total) |>
   filter(total > 0) |>
-  pivot_longer(c(direct, regulatory),
-               names_to  = "component",
-               values_to = "loss") |>
-  mutate(
-    component = recode(component,
-                       direct     = "Direct BIL",
-                       regulatory = "Regulatory cost"),
-    loss_m    = loss / 1e6
-  )
-
-var95 <- quantile(total_vec[total_vec > 0], 0.95) / 1e6
-var99 <- quantile(total_vec[total_vec > 0], 0.99) / 1e6
-
-p_bil <- ggplot(plot_df, aes(x = loss_m, fill = component)) +
-  geom_histogram(
-    binwidth  = 0.1,
-    position  = "stack",
-    alpha     = 0.85,
-    color     = "white",
-    linewidth = 0.15
-  ) +
-  geom_vline(xintercept = var95, color = brand_highlight,
-             linewidth = 0.8, linetype = "dashed") +
-  geom_vline(xintercept = var99, color = brand_primary,
-             linewidth = 0.8, linetype = "dashed") +
-  annotate("text", x = var95 + 0.05, y = Inf,
-           label = paste0("VaR 95\n€", round(var95, 1), "M"),
-           vjust = 1.4, hjust = 0, size = 3.2, color = brand_highlight) +
-  annotate("text", x = var99 + 0.05, y = Inf,
-           label = paste0("VaR 99\n€", round(var99, 1), "M"),
-           vjust = 1.4, hjust = 0, size = 3.2, color = brand_primary) +
-  scale_fill_manual(
-    values = c("Direct BIL"       = brand_accent,
-               "Regulatory cost"  = brand_highlight),
-    name   = NULL
-  ) +
-  scale_x_continuous(labels = label_dollar(prefix = "€", suffix = "M", scale = 1)) +
+  ggplot(aes(total / 1e6)) +
+  geom_histogram(binwidth = 0.1, boundary = 0, fill = brand_accent, color = "white", linewidth = 0.1) +
+  geom_vline(xintercept = s_base[c("var95", "var99")] / 1e6, linetype = "dashed",
+    color = c(brand_highlight, brand_primary), linewidth = 0.8) +
+  annotate("text", x = s_base[c("var95", "var99")] / 1e6 + 0.06, y = Inf,
+    label = c(paste("VaR 95", eur_m(s_base["var95"])), paste("VaR 99", eur_m(s_base["var99"]))),
+    vjust = c(2, 4), hjust = 0, size = 3.4) +
+  coord_cartesian(xlim = c(0, var_q(base$total, 0.999) / 1e6)) +
   scale_y_continuous(labels = comma) +
-  labs(x = "Annual BIL (€M)", y = "Simulation trials") +
-  theme_brand()
-
-p_bil
+  labs(x = "Annual loss (€M)", y = "Simulated years")
 ```
 
 ### Exceedance probability curve
 
 ::: {.callout-note icon="false"}
-## A primer on exceedance probability curves
+## A primer on exceedance curves
 
-An exceedance probability curve answers, for every euro threshold on the horizontal axis: what is the probability that annual loss exceeds that amount? The curve declines as the threshold rises. The gap between the VaR 95 and VaR 99 thresholds — visible as a flat stretch near the bottom of the curve — measures the additional exposure a firm accepts by planning only to the 95th percentile. For capital and insurance sizing, the VaR 99 is the more conservative and more appropriate anchor.
+For each amount on the horizontal axis, the curve gives the probability that a year's loss is larger than that amount.
 :::
 
 ```{r}
 #| label: fig-exceedance
-#| fig-cap: "Exceedance probability curve — the probability that annual BIL exceeds a given euro threshold (100,000 trials, base-case copula, zero-loss years excluded). The curve flattens into a long tail above the VaR 95 threshold, indicating that while the most likely loss-event year is moderate, the tail risk is substantial. The gap between VaR 95 and VaR 99 is the tail premium — the additional exposure a firm accepts by planning to the 95th rather than 99th percentile."
+#| fig-cap: "Probability that annual loss exceeds each amount, across all simulated years."
 
-exceed_df <- tibble(loss = total_vec[total_vec > 0] / 1e6) |>
-  arrange(loss) |>
-  mutate(exceed_prob = 1 - (row_number() / n()))
-
-p_exceed <- ggplot(exceed_df, aes(x = loss, y = exceed_prob)) +
-  geom_line(color = brand_accent, linewidth = 0.7) +
-  geom_vline(xintercept = var95, color = brand_highlight,
-             linewidth = 0.8, linetype = "dashed") +
-  geom_vline(xintercept = var99, color = brand_primary,
-             linewidth = 0.8, linetype = "dashed") +
-  geom_hline(yintercept = 0.05, color = brand_highlight,
-             linewidth = 0.4, linetype = "dotted") +
-  geom_hline(yintercept = 0.01, color = brand_primary,
-             linewidth = 0.4, linetype = "dotted") +
-  annotate("text", x = var95 + 0.05, y = 0.20,
-           label = paste0("VaR 95\n€", round(var95, 1), "M"),
-           hjust = 0, size = 3.2, color = brand_highlight) +
-  annotate("text", x = var99 + 0.05, y = 0.12,
-           label = paste0("VaR 99\n€", round(var99, 1), "M"),
-           hjust = 0, size = 3.2, color = brand_primary) +
-  scale_x_continuous(labels = label_dollar(prefix = "€", suffix = "M", scale = 1)) +
-  scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, 1)) +
-  labs(x = "Annual BIL threshold (€M)",
-       y = "P(Annual BIL exceeds threshold)") +
-  theme_brand()
-
-p_exceed
+tibble(loss = sort(base$total) / 1e6) |>
+  mutate(exceed = 1 - row_number() / n()) |>
+  filter(row_number() %% 20 == 0) |>
+  ggplot(aes(loss, exceed)) +
+  geom_line(color = brand_accent, linewidth = 0.8) +
+  geom_vline(xintercept = s_base[c("var95", "var99")] / 1e6, linetype = "dashed",
+    color = c(brand_highlight, brand_primary)) +
+  geom_hline(yintercept = c(0.05, 0.01), linetype = "dotted", color = c(brand_highlight, brand_primary)) +
+  coord_cartesian(xlim = c(0, var_q(base$total, 0.999) / 1e6)) +
+  scale_y_continuous(labels = label_percent(accuracy = 1)) +
+  labs(x = "Annual loss (€M)", y = "Probability of exceeding")
 ```
 
-### VaR summary table
-
-::: {.callout-note icon="false"}
-## A primer on Value at Risk (VaR 95 and VaR 99)
-
-Value at Risk answers a specific question: what is the maximum loss a firm should expect to absorb in a given period, at a given level of confidence? A VaR 95 of €1M means that in 95 out of 100 simulated years, annual losses will not exceed €1M. The remaining 5% of years — the tail — will exceed that threshold by some amount. VaR 99 raises the confidence level: losses will exceed the stated figure in only 1 out of 100 years.
-
-The difference between VaR 95 and VaR 99 is not a technicality. It represents the additional buffer a firm needs to survive the worst 1% of outcomes rather than the worst 5%. For ICT operational risk — where tail events are driven by rare, high-severity outages rather than frequent small losses — that gap can be substantial. A firm that sizes its resilience planning to the 95th percentile has implicitly accepted the losses that occur in the remaining 1 in 20 years as unplanned exposure.
-
-In this model, VaR figures are expressed in euros and computed over a one-year horizon. They represent the annual business interruption loss the firm should plan to absorb at the stated confidence level, given its current ICT dependency structure and the calibrated outage frequency and duration parameters.
-:::
+### Loss summary
 
 ```{r}
 #| label: tbl-var-summary
-#| echo: true
 
-var_display <- var_summary |>
-  mutate(across(where(is.numeric),
-                \(x) dollar(x, prefix = "€", scale = 1e-6,
-                            suffix = "M", accuracy = 0.1)))
-
-kable(
-  var_display,
-  format    = "html",
-  digits    = 3,
-  caption   = "Table 5: Annual BIL Distribution Summary — Base Case. BIL is decomposed into direct revenue impact and regulatory notification / remediation costs. VaR 95 and VaR 99 are computed over the full 100,000-trial distribution including zero-loss years, consistent with how capital and insurance buffers are sized in practice.",
-  col.names = c("Metric", "Total BIL + Regulatory",
-                "Direct BIL", "Regulatory Cost")
+summary_row <- function(x) c(mean(x), var_q(x, 0.5), var_q(x, 0.95), var_q(x, 0.99), mean(x[tail_years]))
+tibble(
+  Measure = c("Mean", "Median", "VaR 95", "VaR 99", "Average of the worst 1% of years"),
+  Total = eur_m(summary_row(base$total)),
+  `Lost revenue` = c(eur_m(summary_row(base$bil)[1:4]), eur_m(mean(base$bil[tail_years]))),
+  `Incident handling` = c(eur_m(summary_row(base$reg)[1:4]), eur_m(mean(base$reg[tail_years])))
 ) |>
-  kable_styling(
-    bootstrap_options = c("striped", "hover", "condensed"),
-    full_width        = TRUE,
-    position          = "left",
-    font_size         = 13
-  ) |>
-  column_spec(1, bold = TRUE, width = "30%") |>
-  row_spec(c(4, 5), bold = TRUE, background = "#F5F5F5")
+  house_table(caption = "Base case, all simulated years. The two component columns do not add up to the total at percentiles; they do for the mean and the worst-1% average.")
 ```
 
-### Concentration decomposition by CTPP
+```{r}
+#| label: tbl-decomposition
+
+tibble(
+  Component = c("Lost revenue", "Incident handling and regulatory cost"),
+  `Share of mean loss` = pct(c(1 - reg_share_mean, reg_share_mean)),
+  `Share of worst 1% of years` = pct(c(1 - reg_share_tail, reg_share_tail))
+) |>
+  house_table(caption = "Where the loss comes from.")
+```
+
+The model produces `r sprintf("%.2f", base$events_per_year)` incidents a year on average, of which `r sprintf("%.2f", base$major_per_year)` are classified as major.
+
+### Register-naive against graph-aware
+
+```{r}
+#| label: tbl-naive-vs-aware
+
+rows <- function(x) eur_m(x[c("mean", "var95", "var99")])
+tibble(
+  Rule = rep(c("Revenue once per incident (base)", "Revenue shared across services"), each = 3),
+  Measure = rep(c("Mean", "VaR 95", "VaR 99"), 2),
+  `Register-naive` = c(rows(s_naive), rows(s_w$naive)),
+  `Graph-aware, no correlation` = c(rows(s_aware0), rows(s_w$aware0)),
+  `Graph-aware, base correlation` = c(rows(s_base), rows(s_w$base))
+) |>
+  house_table(caption = "The first two columns differ only in the shared dependencies (structure effect). The last two differ only in correlation.")
+```
+
+With revenue charged once per incident, the structure effect on VaR 99 is `r signed_m(structure_effect)` and the correlation effect `r signed_m(correlation_effect)`, a combined `r signed_m(total_effect)`. The reason is mechanical. When one AWS outage takes down two services, the firm loses its revenue once. When the two fail separately, they produce two outages (`r sprintf("%.2f", naive$events_per_year)` incidents a year against `r sprintf("%.2f", aware0$events_per_year)`), each charged in full. With revenue shared across services, the structure effect is `r signed_m(w_structure_effect)`.
+
+This would change if the two services backed each other up, so that only a joint failure hurt, or if joint failures took longer to recover from. Neither is modeled in the base case. The common-shock model, which does lengthen joint outages, moves VaR 99 by `r signed_m(shock_effect)` against independence.
+
+### Which providers drive the tail
 
 ```{r}
 #| label: fig-concentration-decomp
-#| fig-cap: "VaR 99 contribution by CTPP — the share of tail loss attributable to each provider's failure domain, computed by zeroing out each CTPP's frequency draws in turn and measuring the reduction in VaR 99. AWS dominates because its failure domain covers two firm services simultaneously (direct cloud workloads and TradeSaaS), making it the only CTPP whose outage produces a compounded BIL draw. The settlement cluster (EUROCLEAR + SWIFT) ranks second due to the regulatory cost layer triggered by their low Article 19 thresholds."
+#| fig-cap: !expr 'paste0("Expected loss from each provider in the worst 1% of years (Euler allocation). The bars add up to the average loss of those years, ", eur_m(tvar99), ".")'
 
-# VaR 99 contribution by provider — zeroing out one CTPP at a time
-ctpp_list_sim <- c("AWS","AZURE","GCP","EQUINIX","SWIFT","EUROCLEAR")
-var99_base_val <- quantile(total_vec, 0.99)
-
-decomp_var99 <- map_dfr(ctpp_list_sim, function(ctpp) {
-  set.seed(mc_seed)
-  fm_zeroed <- freq_matrix
-  fm_zeroed[, ctpp] <- 0L
-
-  r_zeroed <- vapply(seq_len(n_trials),
-    function(i) simulate_trial(fm_zeroed[i,]), numeric(2))
-  total_zeroed <- r_zeroed["bil",] + r_zeroed["reg",]
-
-  tibble(
-    ctpp         = ctpp,
-    var99_zeroed = quantile(total_zeroed, 0.99),
-    contribution = (var99_base_val - quantile(total_zeroed, 0.99)) / 1e6
-  )
-}) |>
-  arrange(desc(contribution))
-
-decomp_var99 <- decomp_var99 |>
-  mutate(label = paste0("€", sprintf("%.2f", contribution), "M"))
-
-ggplot(decomp_var99,
-       aes(x = contribution,
-           y = reorder(ctpp, contribution))) +
-  geom_col(width = 0.6, alpha = 0.9, fill = brand_accent) +
-  geom_text(aes(label = label), hjust = -0.15, size = 3.5) +
-  scale_x_continuous(
-    labels = label_dollar(prefix = "€", suffix = "M", scale = 1),
-    expand = expansion(mult = c(0, 0.25))
-  ) +
-  labs(x = "VaR 99 contribution (€M)", y = NULL) +
-  theme_minimal() +
-  theme(
-    axis.text  = element_text(size = 11, color = brand_text),
-    axis.title = element_text(size = 11, color = brand_text),
-    panel.grid.major.y = element_blank()
-  )
+tibble(provider = unname(provider_label[names(contrib)]), value = unname(contrib) / 1e6) |>
+  ggplot(aes(value, reorder(provider, value))) +
+  geom_col(width = 0.6, fill = brand_accent) +
+  geom_text(aes(label = sprintf("€%.2fM", value)), hjust = -0.15, size = 3.5) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.2))) +
+  labs(x = "Contribution to worst-1% average (€M)", y = NULL)
 ```
+
+The ranking follows the assumed outage rates closely. `r top_name` is first, with `r eur_m(contrib[1])`. Its rate is an assumption retained from data that could not be verified. AWS, despite being the only provider behind two CIF services, contributes `r eur_m(contrib["AWS"])`.
 
 ### Sensitivity analysis
 
-Three sensitivities test the model's most consequential assumptions.
+```{r}
+#| label: tbl-scenarios
 
-**Sensitivity A — Copula correlation structure.** The correlated base case (θ = 0.35 / 0.40) is compared against the naive independent-vendor assumption (θ = 0.0) and a high-correlation scenario (θ = 0.70 / 0.65) representing an acute market stress period when cloud providers are more likely to experience concurrent issues.
-
-**Sensitivity B — BIL rate.** The base-case rate of €1,490/hour is tested at ±50%, bracketing the range from a firm with lower AUM or fee compression to one with a higher blended rate.
-
-**Sensitivity C — AWS lambda.** Because AWS is the dominant VaR contributor and its empirical lambda is zero (no recorded major EU incidents in the 36-month window), the structured assumption driving the base case is tested across the range 0.10 to 0.50 annual incidents.
+fee <- p[["BLENDED_FEE_BPS"]]
+scenarios <- list(
+  "Base case" = base,
+  "Register-naive" = naive,
+  "No correlation" = aware0,
+  "High correlation (0.70 / 0.65)" = simulate(with_par(COPULA_THETA = 0.7, COPULA_THETA_SETTLEMENT = 0.65), edges),
+  "Common shock instead of copula" = shock,
+  "Revenue shared across services" = w_base,
+  "AWS rate at 1.0 per year" = simulate(with_par(AWS_LAMBDA = 1), edges),
+  "Revenue rate −50%" = simulate(with_par(BLENDED_FEE_BPS = fee * 0.5), edges),
+  "Revenue rate +50%" = simulate(with_par(BLENDED_FEE_BPS = fee * 1.5), edges)
+)
+imap(scenarios, \(r, name) tibble(Scenario = name, `VaR 95` = eur_m(var_q(r$total, 0.95)),
+  `VaR 99` = eur_m(var_q(r$total, 0.99)),
+  `VaR 99 against base` = signed_m(var_q(r$total, 0.99) - s_base[["var99"]]))) |>
+  list_rbind() |>
+  house_table(caption = "Scenarios, each using the same random numbers.")
+```
 
 ```{r}
 #| label: fig-sensitivity
-#| fig-cap: "Sensitivity of the VaR 99 annual BIL to three key assumptions. Left: copula correlation structure — the gap between the naive independent model and the correlated base case is the quantitative cost of ignoring inter-CTPP dependencies. Center: BIL rate per hour — the distribution is approximately linear in this parameter, so the sensitivity band is symmetric. Right: AWS lambda — because AWS is the dominant failure domain, the assumed incident frequency drives tail outcomes materially; the base-case assumption of 0.20 incidents per year is shown with the empirical range."
+#| fig-cap: "VaR 99 when each input is moved alone to the low and high end of its tested range (Table 4). The vertical line is the base case. The twelve largest swings are shown."
+#| fig-height: 7
 
-# Sensitivity A: correlation
-sens_a <- bind_rows(
-  tibble(scenario = "Naive (θ = 0.0)",       total = total_naive  / 1e6),
-  tibble(scenario = "Base case (θ = 0.35)",  total = total_vec    / 1e6),
-  tibble(scenario = "High corr (θ = 0.70)",  total = total_high   / 1e6)
-) |>
-  filter(total > 0) |>
-  mutate(scenario = factor(scenario, levels = c(
-    "Naive (θ = 0.0)", "Base case (θ = 0.35)", "High corr (θ = 0.70)"
-  )))
-
-p_sens_a <- ggplot(sens_a, aes(x = total, color = scenario, fill = scenario)) +
-  geom_density(alpha = 0.15, linewidth = 0.7) +
-  scale_color_manual(values = c(brand_accent, brand_secondary, brand_highlight),
-                     name = NULL) +
-  scale_fill_manual( values = c(brand_accent, brand_secondary, brand_highlight),
-                     name = NULL) +
-  scale_x_continuous(labels = label_dollar(prefix = "€", suffix = "M", scale = 1),
-                     limits = c(0, NA)) +
-  labs(x = "Annual BIL (€M)", y = "Density",
-       title = "A: Copula correlation") +
-  theme_brand()
-
-# Sensitivity B: BIL rate
-sens_b <- bind_rows(
-  tibble(scenario = "BIL rate −50%", total = total_bil_low  / 1e6),
-  tibble(scenario = "Base case",     total = total_vec      / 1e6),
-  tibble(scenario = "BIL rate +50%", total = total_bil_high / 1e6)
-) |>
-  filter(total > 0) |>
-  mutate(scenario = factor(scenario, levels = c(
-    "BIL rate −50%", "Base case", "BIL rate +50%"
-  )))
-
-p_sens_b <- ggplot(sens_b, aes(x = total, color = scenario, fill = scenario)) +
-  geom_density(alpha = 0.15, linewidth = 0.7) +
-  scale_color_manual(values = c(brand_accent, brand_secondary, brand_highlight),
-                     name = NULL) +
-  scale_fill_manual( values = c(brand_accent, brand_secondary, brand_highlight),
-                     name = NULL) +
-  scale_x_continuous(labels = label_dollar(prefix = "€", suffix = "M", scale = 1),
-                     limits = c(0, NA)) +
-  labs(x = "Annual BIL (€M)", y = "Density",
-       title = "B: BIL rate") +
-  theme_brand()
-
-# Sensitivity C: AWS lambda
-aws_lambdas <- c(0.10, 0.20, 0.50)
-sens_c_list <- map(aws_lambdas, function(lam) {
-  set.seed(mc_seed)
-  fm_c <- freq_matrix
-  fm_c[,"AWS"] <- rpois(n_trials, lam)
-  r <- vapply(seq_len(n_trials),
-              function(i) simulate_trial(fm_c[i,]), numeric(2))
-  tibble(
-    scenario = paste0("AWS λ = ", lam),
-    total    = (r["bil",] + r["reg",]) / 1e6
-  )
-})
-
-sens_c <- bind_rows(sens_c_list) |>
-  filter(total > 0) |>
-  mutate(scenario = factor(scenario, levels = paste0("AWS λ = ", aws_lambdas)))
-
-p_sens_c <- ggplot(sens_c, aes(x = total, color = scenario, fill = scenario)) +
-  geom_density(alpha = 0.20, linewidth = 0.9) +
-  scale_color_manual(values = c("AWS λ = 0.1" = "#2ECC71",
-                                 "AWS λ = 0.2" = "#3498DB",
-                                 "AWS λ = 0.5" = "#E74C3C"),
-                     name = NULL) +
-  scale_fill_manual( values = c("AWS λ = 0.1" = "#2ECC71",
-                                 "AWS λ = 0.2" = "#3498DB",
-                                 "AWS λ = 0.5" = "#E74C3C"),
-                     name = NULL) +
-  scale_x_continuous(labels = label_dollar(prefix = "€", suffix = "M", scale = 1),
-                     limits = c(0, NA)) +
-  labs(x = "Annual BIL (€M)", y = "Density",
-       title = "C: AWS lambda") +
-  theme_brand()
-
-combined_sens <- (p_sens_a | p_sens_b | p_sens_c) +
-  plot_layout(guides = "collect") &
-  theme(legend.position = "bottom")
-
-combined_sens
+input_label <- set_names(params$description, params$parameter_id)
+top <- torn |>
+  slice_max(swing, n = 12) |>
+  mutate(owner = provider_label[sub("_.*", "", parameter_id)],
+    label = str_wrap(if_else(is.na(owner), input_label[parameter_id],
+      paste0(owner, ": ", input_label[parameter_id])), 48),
+    label = reorder(label, swing))
+top |>
+  pivot_longer(c(var99_low, var99_high), names_to = "end", values_to = "var99") |>
+  mutate(end = if_else(end == "var99_low", "Input at low end", "Input at high end")) |>
+  ggplot(aes(y = label)) +
+  geom_segment(aes(x = s_base[["var99"]] / 1e6, xend = var99 / 1e6, yend = label, color = end), linewidth = 5) +
+  geom_vline(xintercept = s_base[["var99"]] / 1e6, color = brand_primary) +
+  scale_color_manual(values = c("Input at low end" = brand_accent, "Input at high end" = brand_highlight), name = NULL) +
+  labs(x = "VaR 99 (€M)", y = NULL)
 ```
+
+The largest swing comes from `r torn$parameter_id[1]`: VaR 99 runs from `r eur_m(torn$var99_low[1])` to `r eur_m(torn$var99_high[1])`. Raising the median handling cost while holding its 90th percentile fixed narrows the distribution, which is why a higher median can lower VaR 99.
 
 ## Insights and Conclusion
 
-Four findings from the simulation carry board-relevant decision implications. They are not restatements of the model's mechanics — they are the outputs that change what a board should do.
+**The graph shows where services fail together, not that the loss is larger.** The firm's `r n_first` first-tier dependencies form `r n_domains` failure domains, and an AWS or Azure outage takes down two Register entries at once. In this loss model that changes VaR 99 by only `r signed_m(structure_effect)`. The case for mapping sub-outsourcing rests on knowing which services must be recovered together. A claim that it raises the loss figure would need evidence that joint failures cost more than separate ones.
 
-**The Register of Information is a necessary compliance artifact and an insufficient risk management tool.** The Register records that the firm has 8 critical vendor relationships. The network model shows those eight relationships collapse to five independent failure domains. The VaR 99 under the correlated 5-domain model is materially higher than the naive 8-vendor model would produce, because two of those domains share an underlying CTPP that neither the Register's vendor count nor its concentration flags can express. The Register satisfies the DORA Article 28 disclosure obligation. It does not answer the question a board needs answered. Producing that answer requires the additional step this model takes: converting the dependency graph into a loss distribution.
+**Incident handling dominates the severe years.** It accounts for `r pct(reg_share_tail)` of losses in the worst 1% of years, against `r pct(1 - reg_share_tail)` for lost revenue. If the assumptions are roughly right, spending on detection, classification, reporting and remediation addresses more of the tail than revenue protection does. The handling cost is itself an assumption, and it is also the input the result is most sensitive to.
 
-**AWS is the single largest contributor to tail loss, and most of its exposure is invisible in Tier 1 disclosure.** The concentration decomposition in Figure 4 shows AWS as the dominant VaR 99 contributor. The reason is structural, not a function of the Poisson rate assumption: AWS is the only CTPP whose failure domain covers two firm services simultaneously — the direct cloud workloads and the TradeSaaS order management platform through its sub-outsourced dependency. A firm that reads its Register and sees one AWS entry and one TradeSaaS entry has misread its AWS concentration. The correct reading is: one failure event, two simultaneous service impairments, compounded BIL. RTS 2025/532 exists precisely to make this chain visible; this model quantifies what becomes visible when it is.
+**Correlation matters less than the choice of inputs.** Assumed correlation adds `r eur_m(correlation_effect)` to VaR 99. Moving the single most influential input across its range changes VaR 99 by `r eur_m(torn$swing[1])`.
 
-**The gap between the naive and correlated VaR 99 is the cost of ignoring inter-CTPP dependencies.** Sensitivity A in Figure 5 makes this gap concrete in euros. The difference between the independent-vendor assumption (θ = 0.0) and the correlated base case (θ = 0.35) represents the additional tail exposure that arises when AWS and Azure are treated as correlated rather than independent — as they are in practice, given that both are accessible through the firm's Equinix FR2 co-location and share common internet routing infrastructure in the Frankfurt region. A firm that models its cloud providers as independent has implicitly assumed that a network-level event affecting one cannot affect the other. That assumption is not defensible for providers sharing physical proximity.
+**The evidence base is the main gap.** Only `r n_qualifying` qualifying incidents support the model. Before the figures inform capital, insurance or contract decisions, the firm should replace the assumed rates and costs with its own incident log, its vendors' post-incident reports and its cost of handling past incidents.
 
-**The settlement cluster's VaR contribution is driven by the regulatory cost layer, not by revenue impact.** SWIFT and Euroclear have modest direct BIL contributions relative to AWS and Azure, because their outage frequency is low and their impact set is narrow. Their tail contribution is disproportionately regulatory: settlement service outages exceeding the DORA Article 19 two-hour threshold for payment services trigger the regulatory notification and remediation cost layer, which has a heavier tail than the direct BIL distribution. A board reviewing its DORA incident response posture should prioritize settlement infrastructure not because the revenue loss from a SWIFT or Euroclear outage is large, but because the regulatory cost of mishandling one is. The difference between a well-executed major-incident report and a poorly executed one is not in the incident frequency — it is in the multiplier applied to the regulatory cost draw.
+## Limitations
 
-### Conclusion
-
-The model presented here is designed to be transparent about what it can and cannot do. It can convert a dependency graph into a loss distribution, express concentration risk in euros at specified percentiles, and identify which failure domains carry the most tail weight. What it cannot do is eliminate the structured assumptions that thin empirical data requires: the AWS lambda, the copula correlation parameters, and the BIL rate multipliers are all documented judgment calls, not derived values. The sensitivity analysis tests the range of outcomes those assumptions produce. The spread of results across that range is itself informative — a wide spread signals that the board's risk posture depends heavily on assumptions that are worth scrutinizing.
-
-The VaR framing achieves what the Register of Information cannot: it puts ICT concentration risk in the same unit of account as the firm's other financial exposures. A board that already discusses credit risk in terms of expected loss and unexpected loss at the 99th percentile can apply the same discipline to third-party ICT risk once the dependency graph has been converted into a loss distribution. DORA mandates the first step — the Register. This model demonstrates the second step. The numbers will change as the CTPP landscape evolves and as the firm's dependency structure is updated. The framework does not.
+- **Proxy loss.** Fee accrual stands in for interruption cost. Trade errors, penalties, compensation and redemptions are excluded.
+- **Assumption-driven.** Most rates, durations and costs are assumptions. Handling cost drives the tail.
+- **Thin samples.** Exact 95% intervals for one event in three years run from `r sprintf("%.2f", stats::poisson.test(1, 3)$conf.int[1])` to `r sprintf("%.2f", stats::poisson.test(1, 3)$conf.int[2])` events a year.
+- **Correlation.** The latent correlations are assumed, and outages at different providers are not timed against each other.
+- **Regions.** Each cloud provider is one unit. In the illustrative graph the firm's AWS workloads and its trading platform sit in different AWS regions, so a single-region outage would not take down both. The model therefore overstates how often they fail together.
+- **Outside the model.** LSEG, software vulnerabilities shared across users, cyber attacks with data loss, and recurring-incident classification.
 
 ## References
 
-**\[1\]** European Supervisory Authorities (EBA, EIOPA, ESMA). *List of designated critical ICT third-party service providers*, 18 November 2025. <https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf> Used for: designation flags.
+**\[1\]** European Supervisory Authorities (EBA, EIOPA, ESMA). *List of designated critical ICT third-party service providers*, 18 November 2025. <https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf>
 
-**\[2\]** European Parliament and Council of the European Union. *Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).* <https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng> Used for: Articles 3(22), 28, 29 and 31.
+**\[2\]** *Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).* <https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng>
 
-**\[3\]** European Commission. *Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).* <https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng> Used for: Article 3(1)(i).
+**\[3\]** *Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).* <https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng>
 
-**\[4\]** Amazon Web Services. *AWS Service Health Dashboard RSS Feeds.* Accessed May 2026. <https://status.aws.amazon.com> Used for: EC2, RDS, S3, Lambda EU-region incident frequency calibration.
+**\[4\]** *Commission Delegated Regulation (EU) 2024/1772 (classification of ICT-related incidents).* <https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng>
 
-**\[5\]** Microsoft Corporation. *Azure Service Health — Status History.* Accessed May 2026. <https://azure.status.microsoft/en-us/status/history/> Used for: Azure EU-region incident frequency and duration parameters.
+**\[5\]** European Central Bank. *TARGET Services incident of 27 February 2025: post-mortem report*, November 2025. <https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf>
 
-**\[6\]** Google Cloud. *Google Cloud Service Health — Incidents.* Accessed May 2026. <https://status.cloud.google.com> Used for: GCP EU-region incident data.
+**\[6\]** The Trade News. *European trade settlement outage resolved*, 2025. <https://www.thetradenews.com/european-trade-settlement-outage-resolved-after-incident-reverberates-through-market-on-thursday/>
 
-**\[7\]** European Central Bank. *Oversight Report on Financial Market Infrastructures.* ECB, 2024. Accessed May 2026. <https://www.ecb.europa.eu/pub/fmi> Used for: Euroclear operational incident reconstruction (Tier B).
+**\[7\]** SWIFT. *Swift operational update*, 18 July 2024. <https://www.swift.com/news-events/news/swift-operational-update>
 
-**\[8\]** Deutsche Bundesbank. *Payment Systems Oversight Report.* Bundesbank, 2024. Accessed May 2026. <https://www.bundesbank.de/en/tasks/payment-systems/oversight/reports> Used for: Clearstream operational incident reconstruction (Tier B).
-
-**\[9\]** SWIFT. *Operational Update — July 2024.* swift.com, 18 July 2024. Accessed May 2026. <https://www.swift.com/news-events/news> Used for: SWIFT messaging disruption incident log (Tier B).
-
-**\[10\]** The Trade News. *European Trade Settlement Outage Resolved.* 27 February 2025. Accessed May 2026. <https://www.thetradenews.com> Used for: T2S A2A communication incident affecting Euroclear and Clearstream, February 2025.
-
-------------------------------------------------------------------------
+**\[8\]** Data Center Knowledge. *Equinix: London data center outage affected clients without "redundant connections"*, 21 January 2017. <https://www.datacenterknowledge.com/outages/equinix-london-data-center-outage-affected-clients-without-redundant-connections->
 
 ## Session Information
 
@@ -1073,6 +639,4 @@ The VaR framing achieves what the Register of Information cannot: it puts ICT co
 sessioninfo::session_info()
 ```
 
-------------------------------------------------------------------------
-
-*Rendered with [Quarto](https://quarto.org/). Analysis conducted in R using `tidyverse`, `igraph`, `tidygraph`, `ggraph`, `copula`, `kableExtra`, `lubridate`, `patchwork`, `sessioninfo`.*
+*Rendered with [Quarto](https://quarto.org/). Analysis in R with `tidyverse`, `igraph`, `tidygraph`, `ggraph`, `kableExtra`, `scales`, `jsonlite`, `sessioninfo`.*

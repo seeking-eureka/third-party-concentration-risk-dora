@@ -30,7 +30,7 @@ suppressPackageStartupMessages({
 # Configuration
 # ---------------------------------------------------------------------------
 
-DATA_DIR     <- "data"
+DATA_DIR     <- "data/raw"   # raw pulls; curated CSVs in data/ are never overwritten
 dir.create(DATA_DIR, showWarnings = FALSE, recursive = TRUE)
 
 WINDOW_START <- Sys.time() - lubridate::years(3)

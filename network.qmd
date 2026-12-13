@@ -1,0 +1,124 @@
+---
+title: "Dependency Network"
+subtitle: "What DORA asks for, and which of the firm’s services fail together"
+---
+
+```{r}
+#| label: load
+#| include: false
+source("R/00_setup.R")
+source("R/01_analysis.R")
+```
+
+## The DORA Concentration Risk Framework
+
+DORA's concentration risk requirements are spread across two instruments that must be read together. Article 29 of the Regulation sets the substantive obligation: before contracting, a financial entity must assess ICT concentration risk, and Article 29(2) extends that assessment to sub-contracting chains. Commission Delegated Regulation (EU) 2025/532 (the RTS on subcontracting) sets out what a financial entity must determine and assess when ICT services supporting critical or important functions (CIF) are subcontracted; its Article 3(1)(i) requires the Article 29 entity-level concentration assessment.
+
+The practical consequence is that a first-tier list of vendors is not a complete concentration assessment. A firm that contracts with a SaaS order management vendor sees one vendor. If that vendor runs on a cloud provider the firm also uses directly, the two entries share a dependency that only the chain view shows.
+
+```{r}
+#| label: tbl-dora-framework
+#| echo: true
+
+dora_framework <- tribble(
+  ~`DORA Requirement`, ~`Instrument`, ~`Model Representation`,
+  "Keep a Register of Information", "Article 28(3)",
+    "Edge list of first-tier and sub-outsourced ICT dependencies",
+  "Assess ICT concentration risk", "Article 29(1)",
+    "Failure domain analysis of the dependency graph",
+  "Assess sub-contracting chains", "Article 29(2); Delegated Regulation (EU) 2025/532, Article 3(1)(i)",
+    "Sub-outsourced edges (TradeSaaS to AWS; RegReportSaaS to Azure) and outage propagation",
+  "Identify CIF dependencies", "Article 3(22)",
+    "CIF flag on each edge; non-CIF services carry 25% revenue weight",
+  "Classify major incidents", "Delegated Regulation (EU) 2024/1772, Articles 6 to 9",
+    "Materiality test applied to each simulated incident",
+  "Designate critical providers", "Article 31; ESAs list of 18 November 2025",
+    "Designation flags joined from the 19-entity list"
+)
+
+kable(
+  dora_framework,
+  format    = "html",
+  digits    = 3,
+  caption   = "DORA Concentration Risk Requirements and Model Representation",
+  col.names = c("DORA Requirement", "Instrument", "Model Representation")
+) |>
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width        = TRUE,
+    position          = "left",
+    font_size         = 13
+  ) |>
+  column_spec(1, bold = TRUE, width = "28%") |>
+  column_spec(2, width = "20%") |>
+  column_spec(3, width = "52%")
+```
+
+## The 19 Designated CTPPs
+
+The ESAs' list of 18 November 2025 names 19 providers across cloud computing, data centres, telecommunications, software, IT services and market data. Four of them appear in the firm's dependency graph: AWS, Microsoft (Azure), Equinix and Bloomberg. LSEG Data and Risk is also designated, but the modeled firm has no LSEG dependency.
+
+SWIFT and Euroclear are **not** on the list. They are critical financial-market infrastructures outside the CTPP regime (Euroclear Bank is itself a financial entity, not an ICT third-party provider). The model keeps them because an outage at either would stop settlement activity, so the modeled perimeter is wider than the CTPP list. A firm that treats the list as its full concentration perimeter would miss both.
+
+Core banking and trading software, such as Murex, Temenos or Finastra, raises a different concentration risk: a software vulnerability that affects every institution running the same version, whether or not the vendor's own infrastructure is up. This outage model does not cover correlated software vulnerability; the omission is deliberate.
+
+## The Dependency Network
+
+The modeled firm manages UCITS and alternative investment funds. It is a direct Euroclear participant and a SWIFT participant, co-locates network equipment at Equinix FR2, runs its main workloads on AWS, uses Azure for identity, and takes market data from Bloomberg. Two vendors depend on a cloud provider underneath: a trading platform on AWS and a regulatory reporting platform on Azure. Both sub-outsourced links are illustrative.
+
+Edges point from the dependent node to the dependency. To find what an outage takes down, the model follows the edges backwards from the provider.
+
+```{r}
+#| label: fig-dependency-network
+#| fig-cap: "ICT dependency graph. Arrows point from the dependent node to the dependency. Dashed arrows are sub-outsourced links."
+#| fig-height: 7
+
+set.seed(p[["MC_SEED"]])
+roles <- c(firm = "Modeled firm", ctpp = "Designated CTPP",
+  fmi = "Critical infrastructure, not a CTPP", vendor = "Other vendor")
+
+g_tidy <- as_tbl_graph(g) |>
+  activate(nodes) |>
+  mutate(role = factor(case_when(
+    node_type == "firm" ~ roles[["firm"]],
+    ctpp_designated ~ roles[["ctpp"]],
+    critical_fmi ~ roles[["fmi"]],
+    .default = roles[["vendor"]]
+  ), levels = roles)) |>
+  activate(edges) |>
+  mutate(
+    criticality_label = if_else(criticality == "CIF", "CIF", "Non-CIF"),
+    link = if_else(edge_type == "sub_outsourced", "Sub-outsourced", "Direct")
+  )
+
+ggraph(g_tidy, layout = "sugiyama") +
+  geom_edge_link(aes(color = criticality_label, linetype = link),
+    arrow = arrow(length = unit(3, "mm"), type = "closed"),
+    end_cap = circle(14, "mm"), linewidth = 0.7) +
+  geom_node_point(aes(fill = role), shape = 21, color = "white", size = 9) +
+  geom_node_label(aes(label = name), nudge_y = 0.17, size = 3.4, fontface = "bold", fill = "#FEFEFA") +
+  scale_fill_manual(values = setNames(c("#D9D9D9", "#003366", "#B8860B", "#4169E1"), roles), name = NULL) +
+  scale_edge_color_manual(values = c(CIF = "#4169E1", `Non-CIF` = "#AAAAAA"), name = NULL) +
+  scale_edge_linetype_manual(values = c(Direct = "solid", `Sub-outsourced` = "dashed"), name = NULL) +
+  theme_void() +
+  theme(legend.position = "bottom", legend.box = "vertical",
+    plot.background = element_rect(fill = "#FEFEFA", color = NA))
+```
+
+## Failure Domain Analysis
+
+A failure domain is a set of first-tier dependencies that share an underlying provider. Counting all `r n_first` first-tier dependencies of the firm gives `r n_domains` domains, a ratio of `r sprintf("%.2f", n_first / n_domains)`.
+
+A count treats all domains alike, so the model also computes a Herfindahl-Hirschman index (HHI, the sum of squared shares, where higher means more concentrated). By number of CIF services, the index is `r sprintf("%.3f", hhi_domains)` across domains against `r sprintf("%.3f", hhi_register)` if every vendor were separate. By expected loss, taken from the [simulation](results.qmd), it is `r sprintf("%.3f", hhi_loss)`.
+
+```{r}
+#| label: tbl-failure-domains
+
+failure_domains |>
+  mutate(contains_cif = if_else(contains_cif, "Yes", "No")) |>
+  select(domain_id, provider, services_at_risk, n_services, n_cif, contains_cif) |>
+  house_table(
+    col.names = c("Domain", "Underlying provider", "Services at risk", "Services", "CIF services", "Contains CIF"),
+    caption = "Failure domains, derived from the dependency graph."
+  )
+```

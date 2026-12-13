@@ -1,0 +1,6 @@
+---
+title: "License"
+subtitle: "Third-party ICT concentration risk under DORA"
+---
+
+{{< include LICENSE >}}

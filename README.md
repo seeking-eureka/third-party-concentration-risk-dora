@@ -34,14 +34,16 @@ Annual outage counts per provider are Poisson, linked by a Gaussian copula. Each
 | **Visualization** | `ggplot2` |
 | **Environment and tests** | `renv`, `testthat` |
 | **Tables** | `kableExtra` |
-| **Output** | Self-contained HTML (`embed-resources: true`) |
+| **Output** | Quarto website in `docs/` |
 
 ---
 
 ## Repository Structure
 
 ```
-├── R/model.R                  # Parameters, incident statistics, simulator
+├── index.qmd, network.qmd, method.qmd, results.qmd,
+│   reproducibility.qmd, license.qmd   # Website pages
+├── R/                         # model.R (simulator), 00_setup.R, 01_analysis.R
 ├── data/
 │   ├── *_incidents.csv        # Incident records with verification flags
 │   ├── ctpp_list_2025-11-18.csv
@@ -51,8 +53,8 @@ Annual outage counts per provider are Poisson, linked by a Gaussian copula. Each
 ├── scripts/                   # fetch, validate, build graph, update README
 ├── tests/                     # testthat
 ├── results/summary.json       # Headline numbers, written by the render
-├── docs/index.html            # Published page
-├── index.qmd
+├── docs/                      # Published website
+├── theme.scss, assets/        # Site styling and logo
 ├── run_all.R
 └── renv.lock
 ```
@@ -106,7 +108,7 @@ Rscript run_all.R
 
 ## License
 
-This project is licensed under the MIT License. See `LICENSE.md` for details.
+This project is licensed under the MIT License. See `LICENSE` for details.
 
 ---
 

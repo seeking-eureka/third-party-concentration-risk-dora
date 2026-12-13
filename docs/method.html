@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Data and Method – Third-Party ICT Concentration Risk Under DORA</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<link href="./results.html" rel="next">
+<link href="./network.html" rel="prev">
+<link href="./assets/images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-478a6ba01653425e266cc013d9937efc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="site_libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./method.html">Method</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./assets/images/logo.svg" alt="Seeking Eureka" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./assets/images/logo.svg" alt="Seeking Eureka" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./network.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Network</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./method.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Method</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Results</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./reproducibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reproducibility</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#data-and-parameter-calibration" id="toc-data-and-parameter-calibration" class="nav-link active" data-scroll-target="#data-and-parameter-calibration">Data and Parameter Calibration</a>
+  <ul class="collapse">
+  <li><a href="#incident-data" id="toc-incident-data" class="nav-link" data-scroll-target="#incident-data">Incident data</a></li>
+  <li><a href="#parameter-table" id="toc-parameter-table" class="nav-link" data-scroll-target="#parameter-table">Parameter table</a></li>
+  </ul></li>
+  <li><a href="#the-loss-model" id="toc-the-loss-model" class="nav-link" data-scroll-target="#the-loss-model">The Loss Model</a>
+  <ul class="collapse">
+  <li><a href="#what-the-loss-measures" id="toc-what-the-loss-measures" class="nav-link" data-scroll-target="#what-the-loss-measures">What the loss measures</a></li>
+  <li><a href="#frequency" id="toc-frequency" class="nav-link" data-scroll-target="#frequency">Frequency</a></li>
+  <li><a href="#propagation-and-revenue" id="toc-propagation-and-revenue" class="nav-link" data-scroll-target="#propagation-and-revenue">Propagation and revenue</a></li>
+  <li><a href="#major-incidents" id="toc-major-incidents" class="nav-link" data-scroll-target="#major-incidents">Major incidents</a></li>
+  <li><a href="#comparison-models" id="toc-comparison-models" class="nav-link" data-scroll-target="#comparison-models">Comparison models</a></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Data and Method</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<p class="subtitle lead">Third-party ICT concentration risk under DORA: inputs, assumptions and the loss model</p>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="data-and-parameter-calibration" class="level2">
+<h2 class="anchored" data-anchor-id="data-and-parameter-calibration">Data and Parameter Calibration</h2>
+<p><code>data/parameters.csv</code> is the single source for every input. Each row is labelled: <code>empirical</code> (computed from incident data), <code>derived</code> (computed from incident data with a stated prior), <code>regulatory</code> (a threshold set in law) or <code>structured</code> (an assumption).</p>
+<section id="incident-data" class="level3">
+<h3 class="anchored" data-anchor-id="incident-data">Incident data</h3>
+<p>The observation window is the 36 months before 7 May 2026. An incident counts only if it is a partial or full outage (degraded service is excluded), affects the EU (an EU region or facility, or a global service), and can be traced to an incident-specific source. Rows that fail the last test remain in the data files, marked as excluded.</p>
+<p>This rule leaves very little evidence. None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Display code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>basis <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">AWS =</span> <span class="st">"Posterior mean, no events"</span>, <span class="at">Azure =</span> <span class="st">"Assumption"</span>, <span class="at">Equinix =</span> <span class="st">"Assumption"</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">SWIFT =</span> <span class="st">"Observed rate"</span>, <span class="at">Euroclear =</span> <span class="st">"Observed rate"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>stats <span class="sc">|&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">Provider =</span> provider, <span class="at">Tier =</span> tier, <span class="at">Listed =</span> n_listed, <span class="at">Qualifying =</span> n,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Observed rate</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(lambda, <span class="dv">3</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Exact 95% interval</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f to %.2f"</span>, lower, upper),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Rate used</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_chr</span>(<span class="fu">toupper</span>(provider), \(x) {</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"AWS"</span>, <span class="st">"AZURE"</span>, <span class="st">"EQUINIX"</span>, <span class="st">"SWIFT"</span>, <span class="st">"EUROCLEAR"</span>)) {</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">par_get</span>(p, <span class="fu">paste0</span>(x, <span class="st">"_LAMBDA"</span>)))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      } <span class="cf">else</span> <span class="st">"Not modeled"</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    }),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">Basis =</span> <span class="fu">coalesce</span>(basis[provider], <span class="st">"Not modeled"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-incident-data" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-incident-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures.
+</figcaption>
+<div aria-describedby="tbl-incident-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed do-not-create-environment cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Provider</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Tier</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Listed</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Qualifying</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Observed rate</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Exact 95% interval</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Rate used</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AWS</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: left;">0.00 to 1.23</td>
+<td style="text-align: left;">0.167</td>
+<td style="text-align: left;">Posterior mean, no events</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Azure</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: left;">0.00 to 1.23</td>
+<td style="text-align: left;">1.000</td>
+<td style="text-align: left;">Assumption</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GCP</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: left;">0.00 to 1.23</td>
+<td style="text-align: left;">Not modeled</td>
+<td style="text-align: left;">Not modeled</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Equinix</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: left;">0.00 to 1.23</td>
+<td style="text-align: left;">0.667</td>
+<td style="text-align: left;">Assumption</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SWIFT</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: left;">0.01 to 1.86</td>
+<td style="text-align: left;">0.333</td>
+<td style="text-align: left;">Observed rate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Euroclear</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: left;">0.01 to 1.86</td>
+<td style="text-align: left;">0.333</td>
+<td style="text-align: left;">Observed rate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Clearstream</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.333</td>
+<td style="text-align: left;">0.01 to 1.86</td>
+<td style="text-align: left;">Not modeled</td>
+<td style="text-align: left;">Not modeled</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SAP</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: left;">0.00 to 1.23</td>
+<td style="text-align: left;">Not modeled</td>
+<td style="text-align: left;">Not modeled</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Salesforce</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: left;">0.00 to 1.23</td>
+<td style="text-align: left;">Not modeled</td>
+<td style="text-align: left;">Not modeled</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The AWS rate uses a Gamma-Poisson posterior with a Jeffreys prior: (events + 0.5) / 3 years, or 0.167 with no events. Zero events in three years still allows a rate of about 1.0 per year at 95% one-sided confidence, so the sensitivity range extends to 1.0. Bloomberg has no collected incident data and is set by assumption.</p>
+</section>
+<section id="parameter-table" class="level3">
+<h3 class="anchored" data-anchor-id="parameter-table">Parameter table</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Display code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>params <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">map_chr</span>(value_numeric, \(x) <span class="fu">format</span>(<span class="fu">signif</span>(x, <span class="dv">8</span>), <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">if_else</span>(parameter_id <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"AS_OF_DATE"</span>, <span class="st">"MC_SEED"</span>), <span class="fu">as.character</span>(value_numeric), value),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">range =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>(low), <span class="st">""</span>, <span class="fu">paste</span>(<span class="fu">format</span>(low, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>), <span class="st">"to"</span>, <span class="fu">format</span>(high, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">uncertainty_note =</span> <span class="fu">coalesce</span>(uncertainty_note, <span class="st">""</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(parameter_id, description, value, range, data_tier, source_citation, uncertainty_note) <span class="sc">|&gt;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Parameter"</span>, <span class="st">"Description"</span>, <span class="st">"Value"</span>, <span class="st">"Tested range"</span>, <span class="st">"Basis"</span>, <span class="st">"Source"</span>, <span class="st">"Note"</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis on the Results page."</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-parameters" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis on the Results page.
+</figcaption>
+<div aria-describedby="tbl-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed do-not-create-environment cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Parameter</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Description</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Value</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Tested range</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Basis</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Source</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AS_OF_DATE</td>
+<td style="text-align: left;">End of the incident observation window (yyyymmdd, exclusive)</td>
+<td style="text-align: left;">20260507</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Project report date</td>
+<td style="text-align: left;">Window is the 36 months before this date.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MC_TRIALS</td>
+<td style="text-align: left;">Monte Carlo trials (simulated years)</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Modeling choice</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MC_SEED</td>
+<td style="text-align: left;">Random seed</td>
+<td style="text-align: left;">42</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Convention</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FIRM_AUM_EUR</td>
+<td style="text-align: left;">Assets under management (EUR)</td>
+<td style="text-align: left;">35,000,000,000</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Representative firm profile</td>
+<td style="text-align: left;">Illustrative.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BLENDED_FEE_BPS</td>
+<td style="text-align: left;">Blended annual management fee (basis points)</td>
+<td style="text-align: left;">37.5</td>
+<td style="text-align: left;">18.75 to 56.25</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumed blend: equity about 50 bps, fixed income about 20 bps</td>
+<td style="text-align: left;">Drives the revenue rate: AUM x fee / hours per year.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HOURS_PER_YEAR</td>
+<td style="text-align: left;">Hours per year</td>
+<td style="text-align: left;">8,760</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Calendar</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CIF_WEIGHT</td>
+<td style="text-align: left;">Share of firm revenue exposed when a CIF service is down</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Modeling choice</td>
+<td style="text-align: left;">Revenue is counted once per incident.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NONCIF_WEIGHT</td>
+<td style="text-align: left;">Share of firm revenue exposed when only non-CIF services are down</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0.1 to 1</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Modeling choice</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SETTLEMENT_MULT</td>
+<td style="text-align: left;">Multiplier on outage hours inside the settlement window</td>
+<td style="text-align: left;">1.5</td>
+<td style="text-align: left;">1 to 2</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Modeling choice</td>
+<td style="text-align: left;">Applied to the share of the outage inside the window.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">WINDOW_START_H</td>
+<td style="text-align: left;">Settlement window start, business days (CET hour)</td>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Market hours</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">WINDOW_END_H</td>
+<td style="text-align: left;">Settlement window end, business days (CET hour)</td>
+<td style="text-align: left;">17.5</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Market hours</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SIGMA_FLOOR</td>
+<td style="text-align: left;">Minimum log-normal sigma for outage duration</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Modeling choice</td>
+<td style="text-align: left;">Prevents near-deterministic durations.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AWS_LAMBDA</td>
+<td style="text-align: left;">Qualifying outages per year</td>
+<td style="text-align: left;">0.1666667</td>
+<td style="text-align: left;">0.05 to 1</td>
+<td style="text-align: left;">derived</td>
+<td style="text-align: left;">Gamma-Poisson posterior mean (Jeffreys prior) from aws_incidents.csv</td>
+<td style="text-align: left;">No qualifying incident in the window. The exact one-sided 95% upper bound for zero events in 3 years is about 1.0 per year.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AWS_DUR_P50</td>
+<td style="text-align: left;">Median outage duration (h)</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">2 to 6</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption informed by AWS public post-event summaries before the window</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AWS_DUR_P90</td>
+<td style="text-align: left;">90th percentile outage duration (h)</td>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">8 to 18</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption: three times the median</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AZURE_LAMBDA_OVERRIDE</td>
+<td style="text-align: left;">Qualifying outages per year</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">0.167 to 2</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Retained from the earlier version. The incident rows it was derived from could not be traced to an incident-specific source.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AZURE_DUR_P50_OVERRIDE</td>
+<td style="text-align: left;">Median outage duration (h)</td>
+<td style="text-align: left;">8.5</td>
+<td style="text-align: left;">6 to 12</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Retained from the earlier version. The incident rows it was derived from could not be traced to an incident-specific source.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AZURE_DUR_P90_OVERRIDE</td>
+<td style="text-align: left;">90th percentile outage duration (h)</td>
+<td style="text-align: left;">16.1</td>
+<td style="text-align: left;">12 to 22</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Retained from the earlier version. The incident rows it was derived from could not be traced to an incident-specific source.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EQUINIX_LAMBDA_OVERRIDE</td>
+<td style="text-align: left;">Qualifying outages per year</td>
+<td style="text-align: left;">0.667</td>
+<td style="text-align: left;">0.167 to 1.333</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Retained from the earlier version. The incident rows it was derived from could not be traced to an incident-specific source. None of the listed incidents is at FR2.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EQUINIX_DUR_P50_OVERRIDE</td>
+<td style="text-align: left;">Median outage duration (h)</td>
+<td style="text-align: left;">5.5</td>
+<td style="text-align: left;">3 to 8</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Retained from the earlier version. The incident rows it was derived from could not be traced to an incident-specific source.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EQUINIX_DUR_P90_OVERRIDE</td>
+<td style="text-align: left;">90th percentile outage duration (h)</td>
+<td style="text-align: left;">6.3</td>
+<td style="text-align: left;">6.3 to 12</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Retained from the earlier version. The incident rows it was derived from could not be traced to an incident-specific source. The sigma floor applies.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BLOOMBERG_LAMBDA</td>
+<td style="text-align: left;">Qualifying outages per year</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0.05 to 1</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">No incident data collected. Major terminal outages are reported rarely (e.g. April 2015).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BLOOMBERG_DUR_P50</td>
+<td style="text-align: left;">Median outage duration (h)</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">1 to 4</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BLOOMBERG_DUR_P90</td>
+<td style="text-align: left;">90th percentile outage duration (h)</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">3 to 12</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SWIFT_LAMBDA</td>
+<td style="text-align: left;">Qualifying outages per year</td>
+<td style="text-align: left;">0.3333333</td>
+<td style="text-align: left;">0.1 to 1</td>
+<td style="text-align: left;">empirical</td>
+<td style="text-align: left;">swift_incidents.csv</td>
+<td style="text-align: left;">One incident in the window.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SWIFT_DUR_P50_OVERRIDE</td>
+<td style="text-align: left;">Median outage duration (h)</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">4 to 10</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">SWIFT does not publish durations.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SWIFT_DUR_P90_OVERRIDE</td>
+<td style="text-align: left;">90th percentile outage duration (h)</td>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">8 to 18</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Not anchored on the February 2025 T2S event, which is used for Euroclear.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EUROCLEAR_LAMBDA</td>
+<td style="text-align: left;">Qualifying outages per year</td>
+<td style="text-align: left;">0.3333333</td>
+<td style="text-align: left;">0.1 to 1</td>
+<td style="text-align: left;">empirical</td>
+<td style="text-align: left;">euroclear_incidents.csv</td>
+<td style="text-align: left;">One incident (ECB T2S, February 2025).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EUROCLEAR_DUR_P50</td>
+<td style="text-align: left;">Median outage duration (h)</td>
+<td style="text-align: left;">10.22</td>
+<td style="text-align: left;">8 to 18</td>
+<td style="text-align: left;">empirical</td>
+<td style="text-align: left;">euroclear_incidents.csv; ECB post-mortem</td>
+<td style="text-align: left;">One observation.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EUROCLEAR_DUR_SIGMA</td>
+<td style="text-align: left;">Log-normal sigma of outage duration</td>
+<td style="text-align: left;">0.5</td>
+<td style="text-align: left;">0.3 to 0.8</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">One observation cannot identify the spread.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">REGULATORY_COST_P50</td>
+<td style="text-align: left;">Median cost per major incident: reporting and remediation (EUR)</td>
+<td style="text-align: left;">150,000</td>
+<td style="text-align: left;">75000 to 400000</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Legal, compliance and communications cost.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">REGULATORY_COST_P90</td>
+<td style="text-align: left;">90th percentile cost per major incident (EUR)</td>
+<td style="text-align: left;">500,000</td>
+<td style="text-align: left;">250000 to 1000000</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Includes supervisory follow-up.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RESPONSE_FIXED_COST</td>
+<td style="text-align: left;">Fixed response cost added to lost revenue for the economic impact test (EUR)</td>
+<td style="text-align: left;">25,000</td>
+<td style="text-align: left;">10000 to 75000</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Delegated Regulation 2024/1772 Art. 7 counts staff, advisory and communication costs.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ECON_THRESHOLD_EUR</td>
+<td style="text-align: left;">Economic impact threshold (EUR)</td>
+<td style="text-align: left;">100,000</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">regulatory</td>
+<td style="text-align: left;">https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng Art. 9(6)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DOWNTIME_THRESHOLD_H</td>
+<td style="text-align: left;">Downtime threshold for services supporting CIFs (h)</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">regulatory</td>
+<td style="text-align: left;">https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng Art. 9(3)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DURATION_THRESHOLD_H</td>
+<td style="text-align: left;">Incident duration threshold (h)</td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">regulatory</td>
+<td style="text-align: left;">https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng Art. 9(3)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">P_CLIENT_THRESHOLD</td>
+<td style="text-align: left;">Probability an incident meets the clients/counterparts criterion</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;">0 to 0.5</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption; criterion in https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng Art. 9(1)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">P_GEO_SPREAD</td>
+<td style="text-align: left;">Probability of impact in two or more Member States (non-FMI)</td>
+<td style="text-align: left;">0.25</td>
+<td style="text-align: left;">0 to 1</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption; criterion in https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng Art. 9(4)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">P_GEO_SPREAD_FMI</td>
+<td style="text-align: left;">Same, for SWIFT and Euroclear events</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">0.5 to 1</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption: cross-border infrastructures</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">COPULA_THETA</td>
+<td style="text-align: left;">Latent-normal correlation, AWS / Azure / Equinix</td>
+<td style="text-align: left;">0.35</td>
+<td style="text-align: left;">0 to 0.7</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Not a correlation of incident counts. No data to calibrate.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">COPULA_THETA_SETTLEMENT</td>
+<td style="text-align: left;">Latent-normal correlation, SWIFT / Euroclear</td>
+<td style="text-align: left;">0.4</td>
+<td style="text-align: left;">0 to 0.65</td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption: shared settlement cycles and market infrastructure</td>
+<td style="text-align: left;">Not calibrated on the February 2025 T2S event.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NAIVE_VENDOR_LAMBDA_MULT</td>
+<td style="text-align: left;">Register-naive vendor outage rate as a multiple of its host's rate</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">1 keeps each service's outage rate unchanged; only dependence differs.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">REGIONAL_SHOCK_LAMBDA</td>
+<td style="text-align: left;">Regional or network shocks per year</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;">Used only in the common-shock sensitivity.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">REGIONAL_SHOCK_P_AWS</td>
+<td style="text-align: left;">Probability a shock impairs AWS</td>
+<td style="text-align: left;">0.5</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">REGIONAL_SHOCK_P_AZURE</td>
+<td style="text-align: left;">Probability a shock impairs Azure</td>
+<td style="text-align: left;">0.5</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">REGIONAL_SHOCK_P_EQUINIX</td>
+<td style="text-align: left;">Probability a shock impairs Equinix</td>
+<td style="text-align: left;">0.5</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">REGIONAL_SHOCK_DUR_P50</td>
+<td style="text-align: left;">Median shock duration (h)</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">REGIONAL_SHOCK_DUR_P90</td>
+<td style="text-align: left;">90th percentile shock duration (h)</td>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SIMULTANEITY_DUR_MULT</td>
+<td style="text-align: left;">Duration multiplier when two or more providers fail together (no failover)</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">structured</td>
+<td style="text-align: left;">Assumption</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Outage duration is log-normal. With a median <span class="math inline">\(P_{50}\)</span> and 90th percentile <span class="math inline">\(P_{90}\)</span>, <span class="math inline">\(\mu = \ln P_{50}\)</span> and <span class="math inline">\(\sigma = (\ln P_{90} - \ln P_{50}) / z_{90}\)</span>, where <span class="math inline">\(z_{90} \approx 1.282\)</span>. A floor of 0.3 on <span class="math inline">\(\sigma\)</span> prevents near-fixed durations. Euroclear has one observation, so its <span class="math inline">\(\sigma\)</span> is set directly.</p>
+</section>
+</section>
+<section id="the-loss-model" class="level2">
+<h2 class="anchored" data-anchor-id="the-loss-model">The Loss Model</h2>
+<section id="what-the-loss-measures" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-loss-measures">What the loss measures</h3>
+<p>The revenue loss is a proxy: the management fee accrued over the hours a service is down, €35 billion × 37.5 basis points / 8,760 hours = €14,983 per hour. Fees accrue on assets under management and are not actually forgone during a short outage, so this stands in for interruption losses that the model does not estimate directly. It excludes trade errors and missed execution, settlement-fail penalties and buy-ins, compensation for late net asset values, overtime and vendor costs, and redemptions after a visible failure.</p>
+</section>
+<section id="frequency" class="level3">
+<h3 class="anchored" data-anchor-id="frequency">Frequency</h3>
+<p>Each provider’s number of outages in a year is Poisson. AWS, Azure and Equinix are linked by a Gaussian copula with latent correlation 0.35, and SWIFT and Euroclear by one with 0.4. Both values are assumptions; no data here can calibrate them. The co-location at FR2 is the firm’s own and does not make AWS and Azure depend on Equinix.</p>
+<p>The latent correlation is not the correlation between incident counts, which is much weaker at these low rates.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Display code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>thetas <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(<span class="dv">0</span>, p[[<span class="st">"COPULA_THETA"</span>]], <span class="fl">0.5</span>, <span class="fl">0.7</span>)))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Latent correlation</span><span class="st">`</span> <span class="ot">=</span> thetas,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">AWS and Azure counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"AWS_LAMBDA"</span>]], <span class="at">lambda_b =</span> <span class="fu">par_get</span>(p, <span class="st">"AZURE_LAMBDA"</span>), <span class="at">p =</span> p),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SWIFT and Euroclear counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"SWIFT_LAMBDA"</span>]], <span class="at">lambda_b =</span> p[[<span class="st">"EUROCLEAR_LAMBDA"</span>]], <span class="at">p =</span> p)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Correlation of annual incident counts implied by each latent correlation, at the rates used."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-induced-correlation" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-induced-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Correlation of annual incident counts implied by each latent correlation, at the rates used.
+</figcaption>
+<div aria-describedby="tbl-induced-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="table table-striped table-hover table-condensed do-not-create-environment cell caption-top table-sm small">
+<thead>
+<tr class="header">
+<th style="text-align: right;" data-quarto-table-cell-role="th">Latent correlation</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">AWS and Azure counts</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">SWIFT and Euroclear counts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.23</td>
+<td style="text-align: right;">0.24</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">0.36</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0.55</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="propagation-and-revenue" class="level3">
+<h3 class="anchored" data-anchor-id="propagation-and-revenue">Propagation and revenue</h3>
+<p>An outage impairs every first-tier service that depends on the provider, directly or through a vendor. The firm’s revenue is charged <strong>once per incident</strong>, however many services are down: the full rate if any is a critical or important function (CIF), and 25% of it otherwise. Hours that fall inside the business-day settlement window (09:00 to 17:30 CET) are weighted 1.5 times. Outages at different providers are not checked for overlap in time.</p>
+<p>An alternative rule, used as a sensitivity, gives each service a share of revenue (summing to 1) and charges the sum of the impaired shares. This makes losing two services at once worse than losing one.</p>
+</section>
+<section id="major-incidents" class="level3">
+<h3 class="anchored" data-anchor-id="major-incidents">Major incidents</h3>
+<p>Under Delegated Regulation (EU) 2024/1772, an incident is major if it affects critical services and either meets the data-loss threshold or meets two or more other materiality thresholds. The model applies four of them: downtime over 2 hours for a service supporting a CIF (or duration over 24 hours); economic impact over €100,000 (lost revenue plus a fixed response cost of €25,000); clients or counterparts (assumed probability 10%); and two or more Member States (25%, or 100% for SWIFT and Euroclear). Data loss, reputational impact and recurring incidents are not modeled.</p>
+<p>Each major incident draws one handling cost, log-normal with median €150,000 and 90th percentile €500,000.</p>
+</section>
+<section id="comparison-models" class="level3">
+<h3 class="anchored" data-anchor-id="comparison-models">Comparison models</h3>
+<ul>
+<li><strong>Register-naive:</strong> the two sub-outsourced links are removed. The trading and reporting platforms fail on their own, at the same rate as their host, and nothing is correlated. Each service fails as often as before; only the dependence changes.</li>
+<li><strong>Common shock:</strong> instead of the copula, a regional or network event (0.1 per year) can take down AWS, Azure and Equinix together, each with probability 50%. When two or more fail at once, duration is multiplied by 2. Each provider’s overall outage rate is unchanged.</li>
+</ul>
+<p>All scenarios reuse the same random numbers, so differences between them come from the assumptions rather than sampling noise, apart from the extra independent vendors in the Register-naive model. The code is in <code>R/model.R</code>, with tests in <code>tests/</code>.</p>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p><strong>[1]</strong> European Supervisory Authorities (EBA, EIOPA, ESMA). <em>List of designated critical ICT third-party service providers</em>, 18 November 2025. <a href="https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf" class="uri">https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf</a></p>
+<p><strong>[2]</strong> <em>Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).</em> <a href="https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng" class="uri">https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng</a></p>
+<p><strong>[3]</strong> <em>Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).</em> <a href="https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng" class="uri">https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng</a></p>
+<p><strong>[4]</strong> <em>Commission Delegated Regulation (EU) 2024/1772 (classification of ICT-related incidents).</em> <a href="https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng" class="uri">https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng</a></p>
+<p><strong>[5]</strong> European Central Bank. <em>TARGET Services incident of 27 February 2025: post-mortem report</em>, November 2025. <a href="https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf" class="uri">https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf</a></p>
+<p><strong>[6]</strong> The Trade News. <em>European trade settlement outage resolved</em>, 2025. <a href="https://www.thetradenews.com/european-trade-settlement-outage-resolved-after-incident-reverberates-through-market-on-thursday/" class="uri">https://www.thetradenews.com/european-trade-settlement-outage-resolved-after-incident-reverberates-through-market-on-thursday/</a></p>
+<p><strong>[7]</strong> SWIFT. <em>Swift operational update</em>, 18 July 2024. <a href="https://www.swift.com/news-events/news/swift-operational-update" class="uri">https://www.swift.com/news-events/news/swift-operational-update</a></p>
+<p><strong>[8]</strong> Data Center Knowledge. <em>Equinix: London data center outage affected clients without “redundant connections”</em>, 21 January 2017. <a href="https://www.datacenterknowledge.com/outages/equinix-london-data-center-outage-affected-clients-without-redundant-connections-" class="uri">https://www.datacenterknowledge.com/outages/equinix-london-data-center-outage-affected-clients-without-redundant-connections-</a></p>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="./network.html" class="pagination-link" aria-label="Network">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Network</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./results.html" class="pagination-link" aria-label="Results">
+        <span class="nav-page-text">Results</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Data and Method"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Third-party ICT concentration risk under DORA: inputs, assumptions and the loss model"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: load</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/00_setup.R"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">## Data and Parameter Calibration</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="in">`data/parameters.csv`</span> is the single source for every input. Each row is labelled: <span class="in">`empirical`</span> (computed from incident data), <span class="in">`derived`</span> (computed from incident data with a stated prior), <span class="in">`regulatory`</span> (a threshold set in law) or <span class="in">`structured`</span> (an assumption).</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="fu">### Incident data</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>The observation window is the 36 months before <span class="in">`r format(as_of_date(params), "%e %B %Y")`</span>. An incident counts only if it is a partial or full outage (degraded service is excluded), affects the EU (an EU region or facility, or a global service), and can be traced to an incident-specific source. Rows that fail the last test remain in the data files, marked as excluded.</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>This rule leaves very little evidence. None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-incident-data</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>basis <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">AWS =</span> <span class="st">"Posterior mean, no events"</span>, <span class="at">Azure =</span> <span class="st">"Assumption"</span>, <span class="at">Equinix =</span> <span class="st">"Assumption"</span>,</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">SWIFT =</span> <span class="st">"Observed rate"</span>, <span class="at">Euroclear =</span> <span class="st">"Observed rate"</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>stats <span class="sc">|&gt;</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">Provider =</span> provider, <span class="at">Tier =</span> tier, <span class="at">Listed =</span> n_listed, <span class="at">Qualifying =</span> n,</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Observed rate</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(lambda, <span class="dv">3</span>),</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Exact 95% interval</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f to %.2f"</span>, lower, upper),</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Rate used</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_chr</span>(<span class="fu">toupper</span>(provider), \(x) {</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"AWS"</span>, <span class="st">"AZURE"</span>, <span class="st">"EQUINIX"</span>, <span class="st">"SWIFT"</span>, <span class="st">"EUROCLEAR"</span>)) {</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">par_get</span>(p, <span class="fu">paste0</span>(x, <span class="st">"_LAMBDA"</span>)))</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>      } <span class="cf">else</span> <span class="st">"Not modeled"</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    }),</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">Basis =</span> <span class="fu">coalesce</span>(basis[provider], <span class="st">"Not modeled"</span>)</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">caption =</span> <span class="st">"Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures."</span>)</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>The AWS rate uses a Gamma-Poisson posterior with a Jeffreys prior: (events + 0.5) / 3 years, or <span class="in">`r sprintf("%.3f", p[["AWS_LAMBDA"]])`</span> with no events. Zero events in three years still allows a rate of about <span class="in">`r sprintf("%.1f", stats::qgamma(0.95, 1, 3))`</span> per year at 95% one-sided confidence, so the sensitivity range extends to 1.0. Bloomberg has no collected incident data and is set by assumption.</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="fu">### Parameter table</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-parameters</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>params <span class="sc">|&gt;</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">map_chr</span>(value_numeric, \(x) <span class="fu">format</span>(<span class="fu">signif</span>(x, <span class="dv">8</span>), <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">if_else</span>(parameter_id <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"AS_OF_DATE"</span>, <span class="st">"MC_SEED"</span>), <span class="fu">as.character</span>(value_numeric), value),</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">range =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>(low), <span class="st">""</span>, <span class="fu">paste</span>(<span class="fu">format</span>(low, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>), <span class="st">"to"</span>, <span class="fu">format</span>(high, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">uncertainty_note =</span> <span class="fu">coalesce</span>(uncertainty_note, <span class="st">""</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(parameter_id, description, value, range, data_tier, source_citation, uncertainty_note) <span class="sc">|&gt;</span></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Parameter"</span>, <span class="st">"Description"</span>, <span class="st">"Value"</span>, <span class="st">"Tested range"</span>, <span class="st">"Basis"</span>, <span class="st">"Source"</span>, <span class="st">"Note"</span>),</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis on the Results page."</span></span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>Outage duration is log-normal. With a median $P_{50}$ and 90th percentile $P_{90}$, $\mu = \ln P_{50}$ and $\sigma = (\ln P_{90} - \ln P_{50}) / z_{90}$, where $z_{90} \approx 1.282$. A floor of <span class="in">`r p[["SIGMA_FLOOR"]]`</span> on $\sigma$ prevents near-fixed durations. Euroclear has one observation, so its $\sigma$ is set directly.</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Loss Model</span></span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a><span class="fu">### What the loss measures</span></span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>The revenue loss is a proxy: the management fee accrued over the hours a service is down, €<span class="in">`r comma(p[["FIRM_AUM_EUR"]] / 1e9)`</span> billion × <span class="in">`r p[["BLENDED_FEE_BPS"]]`</span> basis points / <span class="in">`r comma(p[["HOURS_PER_YEAR"]])`</span> hours = <span class="in">`r eur(bil_rate(p))`</span> per hour. Fees accrue on assets under management and are not actually forgone during a short outage, so this stands in for interruption losses that the model does not estimate directly. It excludes trade errors and missed execution, settlement-fail penalties and buy-ins, compensation for late net asset values, overtime and vendor costs, and redemptions after a visible failure.</span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a><span class="fu">### Frequency</span></span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>Each provider's number of outages in a year is Poisson. AWS, Azure and Equinix are linked by a Gaussian copula with latent correlation <span class="in">`r p[["COPULA_THETA"]]`</span>, and SWIFT and Euroclear by one with <span class="in">`r p[["COPULA_THETA_SETTLEMENT"]]`</span>. Both values are assumptions; no data here can calibrate them. The co-location at FR2 is the firm's own and does not make AWS and Azure depend on Equinix.</span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>The latent correlation is not the correlation between incident counts, which is much weaker at these low rates.</span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-induced-correlation</span></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>thetas <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(<span class="dv">0</span>, p[[<span class="st">"COPULA_THETA"</span>]], <span class="fl">0.5</span>, <span class="fl">0.7</span>)))</span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Latent correlation</span><span class="st">`</span> <span class="ot">=</span> thetas,</span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">AWS and Azure counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"AWS_LAMBDA"</span>]], <span class="at">lambda_b =</span> <span class="fu">par_get</span>(p, <span class="st">"AZURE_LAMBDA"</span>), <span class="at">p =</span> p),</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SWIFT and Euroclear counts</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(thetas, induced_count_correlation,</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_a =</span> p[[<span class="st">"SWIFT_LAMBDA"</span>]], <span class="at">lambda_b =</span> p[[<span class="st">"EUROCLEAR_LAMBDA"</span>]], <span class="at">p =</span> p)</span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>  <span class="fu">house_table</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Correlation of annual incident counts implied by each latent correlation, at the rates used."</span>)</span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a><span class="fu">### Propagation and revenue</span></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a>An outage impairs every first-tier service that depends on the provider, directly or through a vendor. The firm's revenue is charged **once per incident**, however many services are down: the full rate if any is a critical or important function (CIF), and <span class="in">`r pct(p[["NONCIF_WEIGHT"]])`</span> of it otherwise. Hours that fall inside the business-day settlement window (<span class="in">`r sprintf("%02d:00", as.integer(p[["WINDOW_START_H"]]))`</span> to 17:30 CET) are weighted <span class="in">`r p[["SETTLEMENT_MULT"]]`</span> times. Outages at different providers are not checked for overlap in time.</span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>An alternative rule, used as a sensitivity, gives each service a share of revenue (summing to 1) and charges the sum of the impaired shares. This makes losing two services at once worse than losing one.</span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a><span class="fu">### Major incidents</span></span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>Under Delegated Regulation (EU) 2024/1772, an incident is major if it affects critical services and either meets the data-loss threshold or meets two or more other materiality thresholds. The model applies four of them: downtime over <span class="in">`r p[["DOWNTIME_THRESHOLD_H"]]`</span> hours for a service supporting a CIF (or duration over <span class="in">`r p[["DURATION_THRESHOLD_H"]]`</span> hours); economic impact over <span class="in">`r eur(p[["ECON_THRESHOLD_EUR"]])`</span> (lost revenue plus a fixed response cost of <span class="in">`r eur(p[["RESPONSE_FIXED_COST"]])`</span>); clients or counterparts (assumed probability <span class="in">`r pct(p[["P_CLIENT_THRESHOLD"]])`</span>); and two or more Member States (<span class="in">`r pct(p[["P_GEO_SPREAD"]])`</span>, or <span class="in">`r pct(p[["P_GEO_SPREAD_FMI"]])`</span> for SWIFT and Euroclear). Data loss, reputational impact and recurring incidents are not modeled.</span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>Each major incident draws one handling cost, log-normal with median <span class="in">`r eur(p[["REGULATORY_COST_P50"]])`</span> and 90th percentile <span class="in">`r eur(p[["REGULATORY_COST_P90"]])`</span>.</span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a><span class="fu">### Comparison models</span></span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Register-naive:** the two sub-outsourced links are removed. The trading and reporting platforms fail on their own, at the same rate as their host, and nothing is correlated. Each service fails as often as before; only the dependence changes.</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Common shock:** instead of the copula, a regional or network event (<span class="in">`r p[["REGIONAL_SHOCK_LAMBDA"]]`</span> per year) can take down AWS, Azure and Equinix together, each with probability <span class="in">`r pct(p[["REGIONAL_SHOCK_P_AWS"]])`</span>. When two or more fail at once, duration is multiplied by <span class="in">`r p[["SIMULTANEITY_DUR_MULT"]]`</span>. Each provider's overall outage rate is unchanged.</span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>All scenarios reuse the same random numbers, so differences between them come from the assumptions rather than sampling noise, apart from the extra independent vendors in the Register-naive model. The code is in <span class="in">`R/model.R`</span>, with tests in <span class="in">`tests/`</span>.</span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>**\[1\]** European Supervisory Authorities (EBA, EIOPA, ESMA). *List of designated critical ICT third-party service providers*, 18 November 2025. <span class="ot">&lt;https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf&gt;</span></span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>**\[2\]** *Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng&gt;</span></span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a>**\[3\]** *Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng&gt;</span></span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>**\[4\]** *Commission Delegated Regulation (EU) 2024/1772 (classification of ICT-related incidents).* <span class="ot">&lt;https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng&gt;</span></span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a>**\[5\]** European Central Bank. *TARGET Services incident of 27 February 2025: post-mortem report*, November 2025. <span class="ot">&lt;https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf&gt;</span></span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a>**\[6\]** The Trade News. *European trade settlement outage resolved*, 2025. <span class="ot">&lt;https://www.thetradenews.com/european-trade-settlement-outage-resolved-after-incident-reverberates-through-market-on-thursday/&gt;</span></span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>**\[7\]** SWIFT. *Swift operational update*, 18 July 2024. <span class="ot">&lt;https://www.swift.com/news-events/news/swift-operational-update&gt;</span></span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>**\[8\]** Data Center Knowledge. *Equinix: London data center outage affected clients without "redundant connections"*, 21 January 2017. <span class="ot">&lt;https://www.datacenterknowledge.com/outages/equinix-london-data-center-outage-affected-clients-without-redundant-connections-&gt;</span></span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Patrick Lefler ⦁ <a href="./license.html">MIT License</a> ⦁ Built with R &amp; Quarto</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

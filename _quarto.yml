@@ -1,7 +1,62 @@
 project:
-  title: "rQuarto_operational_resilience-quantifying_third_party_concentration_risk"
+  type: website
   output-dir: docs
   render:
     - index.qmd
+    - network.qmd
+    - method.qmd
+    - results.qmd
+    - reproducibility.qmd
+    - license.qmd
+
+website:
+  title: "Third-Party ICT Concentration Risk Under DORA"
+  favicon: assets/images/favicon.svg
+  search: false
+  page-navigation: true
+  sidebar:
+    logo: assets/images/logo.svg
+    logo-alt: "Seeking Eureka"
+    style: floating
+    contents:
+      - href: index.qmd
+        text: Overview
+      - href: network.qmd
+        text: Network
+      - href: method.qmd
+        text: Method
+      - href: results.qmd
+        text: Results
+      - href: reproducibility.qmd
+        text: Reproducibility
+  page-footer:
+    center: "© 2026 Patrick Lefler ⦁ [MIT License](license.qmd) ⦁ Built with R & Quarto"
+
+format:
+  html:
+    code-copy: true
+    code-fold: true
+    code-overflow: wrap
+    code-summary: "Display code"
+    code-tools: true
+    fig-align: center
+    fig-height: 7
+    fig-width: 10
+    lightbox: true
+    linkcolor: "#0166CC"
+    page-layout: full
+    smooth-scroll: true
+    theme: [sandstone, theme.scss]
+    toc: true
+    toc-title: "Contents"
+
+# No freeze or cache: a change to data or R/ scripts must reach every page.
+execute:
+  warning: false
+  message: false
+
+knitr:
+  opts_chunk:
+    comment: "#>"
 
 editor: visual

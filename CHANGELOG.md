@@ -61,3 +61,10 @@ Fix-list task IDs from the 2026-12-12 critical review.
 ## Phase 8: repository hygiene
 - **T8.1** Removed temp files, stray HTML and `_files/` folders. **T8.2** `output-dir: docs`; root `index.html` deleted (Pages serves `main:/docs`).
 - **T8.3** `.gitignore` extended. **T8.4** `run_all.R`. **T8.5** `testthat` tests; the optional GitHub Actions workflow was skipped.
+
+## Website conversion
+- Split the single page into Overview, Network, Method, Results and Reproducibility, plus `license.qmd`.
+- Added the sidebar layout, logo, favicon, standard footer and `theme.scss`; renamed `LICENSE.md` to `LICENSE`.
+- Shared code moved to `R/00_setup.R` and `R/01_analysis.R`. No `freeze` or cache.
+- Restored the correction notice in `INSTRUCTIONS.md`, which an earlier edit had removed by mistake.
+- Reader notes under tables and plots are not yet added.

@@ -1,5 +1,7 @@
 # Operational Resilience: Quantifying Third-Party ICT Concentration Risk Under DORA — Project Instructions
 
+> **Correction notice (2026-12-12).** Parts of this specification are superseded by the critical review: see `CHANGELOG.md`. The revenue rate is €14,983 per hour, there are 6 failure domains, the simulator is `R/model.R` (frequency–severity Monte Carlo, static ggplot2), the major-incident test follows Delegated Regulation (EU) 2024/1772, there is no brand file or abstract, and the project is now a five-page Quarto website.
+
 
 ## 1. Project Overview
 

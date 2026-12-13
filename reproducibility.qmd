@@ -1,0 +1,194 @@
+---
+title: "Reproducibility"
+subtitle: "Third-party ICT concentration risk under DORA: how to rerun the analysis and where the results can mislead"
+---
+
+```{r}
+#| label: load
+#| include: false
+source("R/00_setup.R")
+source("R/repro_env.R")
+```
+
+Every number on this site is computed from the files in `data/`, mostly from `parameters.csv`, with a fixed random seed. Nothing is downloaded during a render, so rendering the same commit with the same package versions gives the same results. This page explains how to rebuild the site, records the environment it was built in, and states where the results can mislead.
+
+## Quick start {#quick-start}
+
+The code and data are in the GitHub repository [seeking-eureka/third-party-concentration-risk-dora](https://github.com/seeking-eureka/third-party-concentration-risk-dora). To rebuild everything from a clean copy:
+
+``` bash
+git clone https://github.com/seeking-eureka/third-party-concentration-risk-dora
+cd third-party-concentration-risk-dora
+Rscript -e 'renv::restore()'   # once: install the package versions pinned in renv.lock
+Rscript run_all.R
+```
+
+The rendered site is written to `docs/`. `run_all.R` checks the incident data, rebuilds the dependency graph, runs the tests, calls `quarto render` and updates the findings in the README. It stops at the first step that fails.
+
+## Environment {#environment}
+
+```{r}
+#| label: env
+#| echo: false
+repro_env_table(packages = c("tidyverse", "igraph", "ggraph")) |>
+  house_table()
+```
+
+## Pipeline {#pipeline}
+
+| Script | What it does | Main outputs |
+|:--|:--|:--|
+| `scripts/fetch_incidents.R` | Optional (`run_all.R --fetch`): pulls public status feeds | `data/raw/`; curated files are not overwritten |
+| `scripts/validate_incidents.R` | Checks the incident files against the schema and inclusion rule | Pass or fail |
+| `scripts/build_graph.R` | Builds the graph and failure domains; checks designation flags | `data/graph.rds` and four CSV files |
+| `R/model.R` | Incident statistics, parameters and the simulator | Functions |
+| `R/00_setup.R` | Sourced by each page: packages, plot theme, data, helpers | `params`, `stats`, `edges` |
+| `R/01_analysis.R` | Runs the scenarios used by the Overview, Network and Results pages | Scenario results, `results/summary.json` |
+| `scripts/update_readme.R` | Writes the README findings from the summary file | `README.md` |
+
+## Data {#data}
+
+The files below are compiled inputs. The incident records were collected by hand or by the fetch script and then annotated with verification flags, so they cannot be regenerated exactly from code. Dates are when each file was first committed; actual retrieval dates were not recorded.
+
+| File in `data/` | Source | Date | Role |
+|:--|:--|:--|:--|
+| `parameters.csv` | This project | 2026-05-26 | All model inputs |
+| `ctpp_list_2025-11-18.csv` | [ESAs list](https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf) | 2026-12-12 | Designation flags |
+| `aws_incidents.csv`, `azure_incidents.csv`, `gcp_incidents.csv`, `equinix_incidents.csv` | Provider status pages and press | 2026-05-26 | Outage rates |
+| `swift_incidents.csv` | [swift.com](https://www.swift.com/news-events/news/swift-operational-update) | 2026-05-26 | SWIFT rate |
+| `euroclear_incidents.csv`, `clearstream_incidents.csv` | [ECB post-mortem](https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf) and press | 2026-05-26 | Euroclear rate and duration |
+| `sap_incidents.csv`, `salesforce_incidents.csv` | Vendor status pages | 2026-05-26 | Listed only; not modeled |
+
+The checksums identify the exact files used in this render.
+
+```{r}
+#| label: data-checksums
+#| echo: false
+# Listed explicitly so that gitignored local files are never picked up.
+data_files <- c(
+  "parameters.csv", "ctpp_list_2025-11-18.csv", "dependency_graph.csv",
+  paste0(INCIDENT_PROVIDERS, "_incidents.csv")
+)
+data_paths <- file.path("data", data_files)
+
+tibble(
+  File = data_files,
+  `Size (KB)` = round(file.size(data_paths) / 1e3, 1),
+  MD5 = unname(tools::md5sum(data_paths))
+) |>
+  house_table()
+```
+
+## Parameters and seeds {#parameters}
+
+All inputs are in `data/parameters.csv`, each labelled empirical, derived, regulatory or structured (an assumption); the [Method page](method.qmd#parameter-table) shows them with sources. The observation window ends on `r format(as_of_date(params), "%e %B %Y")`, and `r comma(p[["MC_TRIALS"]])` years are simulated. Every random stream is seeded from `MC_SEED` (`r p[["MC_SEED"]]`), one stream per provider, variable and incident number (`stream()` in `R/model.R`), so scenarios share random numbers and results do not depend on the order of execution.
+
+::: {.callout-note icon="false" collapse="true"}
+## parameters.csv
+
+```{r}
+#| label: parameters-file
+#| echo: false
+#| results: asis
+cat("```csv\n", paste(readLines("data/parameters.csv"), collapse = "\n"), "\n```\n", sep = "")
+```
+:::
+
+## Tests {#tests}
+
+Core functions are covered by `testthat` tests in `tests/`. Run them with `Rscript tests/testthat.R`. The table shows the result of running them during this render.
+
+```{r}
+#| label: tests
+#| echo: false
+test_res <- as.data.frame(
+  testthat::test_dir("tests/testthat", reporter = "silent", stop_on_failure = FALSE)
+)
+
+test_res |>
+  summarise(
+    Tests = n(), Expectations = sum(nb), Failed = sum(failed),
+    Errors = sum(error), Skipped = sum(skipped), .by = file
+  ) |>
+  rename(`Test file` = file) |>
+  house_table()
+```
+
+## Refreshing the data {#refresh}
+
+1.  Update the incident files in `data/`, giving each new row an incident-specific source and the verification flags.
+2.  Move `AS_OF_DATE` in `parameters.csv` to the new end of the window.
+3.  Check for a newer CTPP list. The ESAs update it yearly; save it as a new dated file and point `scripts/build_graph.R` to it.
+4.  Run `Rscript run_all.R`. The render stops if a statement in the text about the direction of a result no longer holds; revise the text before publishing.
+
+## Known limitations {#limitations}
+
+### Limits of reproducibility {#repro-limits}
+
+- Bit-for-bit equality is expected only on the same platform and package versions. Floating-point differences across machines can change low-order digits.
+- Source web pages for incidents could change or disappear.
+- Several excluded incident rows have only generic status page links and cannot be traced.
+- Quarto versions affect rendering, not the numbers.
+
+### Model limitations {#sec-limitations}
+
+1.  **Proxy loss.** Fee accrual stands in for interruption cost. Trade errors, penalties, compensation and redemptions are excluded.
+2.  **Assumption-driven.** Most rates, durations and costs are assumptions. Handling cost drives the tail.
+3.  **Thin samples.** Exact 95% intervals for one event in three years run from `r sprintf("%.2f", stats::poisson.test(1, 3)$conf.int[1])` to `r sprintf("%.2f", stats::poisson.test(1, 3)$conf.int[2])` events a year.
+4.  **Correlation.** The latent correlations are assumed, and outages at different providers are not timed against each other.
+5.  **Regions.** Each cloud provider is one unit. In the illustrative graph the firm's AWS workloads and its trading platform sit in different AWS regions, so a single-region outage would not take down both. The model therefore overstates how often they fail together.
+6.  **Outside the model.** LSEG, software vulnerabilities shared across users, cyber attacks with data loss, and recurring-incident classification.
+
+**What would change the conclusions**
+
+| If | Then |
+|:--|:--|
+| The two services behind a shared provider backed each other up | Shared hosting could raise the loss, because only a joint failure would hurt |
+| Joint failures took much longer to recover from than single ones | The structure and common-shock effects could become material |
+| Handling a major incident cost far less than assumed | Lost revenue would matter more in severe years |
+| Observed outage rates differed from the assumed ones | The ranking of providers would change |
+
+**What firm data would replace the assumptions**
+
+| Assumption | Replace with |
+|:--|:--|
+| Outage rates and durations | The firm's incident log and its vendors' post-incident reports |
+| Handling cost | The cost of handling past incidents |
+| Revenue proxy | Measured interruption costs: trade errors, penalties, compensation |
+| Criterion probabilities | The firm's own incident classifications |
+| Illustrative sub-outsourced links | The firm's Register of Information, including provider regions |
+
+**How to use the results.** Use them to see which services fail together, which inputs the loss depends on and what data to collect. Do not use the euro figures alone to size capital, insurance or contract terms.
+
+## Licenses {#licenses}
+
+The code on this site is released under the [MIT License](license.qmd). The data and third-party software keep their own terms:
+
+| Source | Terms |
+|:--|:--|
+| ESMA (CTPP list) | [Reproduction authorized with ESMA credited as source](https://www.esma.europa.eu/legal-notice) |
+| European Central Bank (post-mortem report) | [Free use with accurate reproduction and the ECB cited](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html) |
+| EUR-Lex (legal texts cited) | [Reuse under Commission Decision 2011/833/EU](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html) |
+| Provider status pages, SWIFT and press reports (incident facts and links) | **TO CONFIRM:** terms of each site |
+| `igraph`, `knitr`, `sessioninfo` | GPL |
+| `tidyverse`, `ggplot2`, `tidygraph`, `ggraph`, `kableExtra`, `scales`, `jsonlite`, `systemfonts`, `testthat` | MIT |
+
+::: {.callout-warning icon="false"}
+## TO CONFIRM: incident source terms
+
+The incident files hold dates, durations and links compiled from vendor status pages, swift.com and trade press. Their terms of use have not been checked. Confirm that compiling and redistributing these facts is allowed.
+:::
+
+## Session information {#session-info}
+
+The site was built with R and Quarto. The analysis loads `tidyverse`, `igraph`, `tidygraph`, `ggraph`, `kableExtra`, `knitr` and `scales`, and also calls `jsonlite`, `sessioninfo`, `systemfonts`, `testthat` and `renv`. Package versions are pinned in `renv.lock`; run `renv::restore()` to install them.
+
+::: {.callout-note icon="false" collapse="true"}
+## Full R session information
+
+```{r}
+#| label: session-information
+#| echo: false
+sessioninfo::session_info()
+```
+:::

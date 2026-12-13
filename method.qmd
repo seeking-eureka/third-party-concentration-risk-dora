@@ -1,0 +1,128 @@
+---
+title: "Data and Method"
+subtitle: "Third-party ICT concentration risk under DORA: inputs, assumptions and the loss model"
+---
+
+```{r}
+#| label: load
+#| include: false
+source("R/00_setup.R")
+```
+
+## Data and Parameter Calibration
+
+`data/parameters.csv` is the single source for every input. Each row is labelled: `empirical` (computed from incident data), `derived` (computed from incident data with a stated prior), `regulatory` (a threshold set in law) or `structured` (an assumption).
+
+### Incident data
+
+The observation window is the 36 months before `r format(as_of_date(params), "%e %B %Y")`. An incident counts only if it is a partial or full outage (degraded service is excluded), affects the EU (an EU region or facility, or a global service), and can be traced to an incident-specific source. Rows that fail the last test remain in the data files, marked as excluded.
+
+This rule leaves very little evidence. None of the Azure or Equinix rows collected earlier could be used: some had no traceable source, one was a degraded-service event, and one Equinix outage turned out to date from January 2017. Where data do not qualify, the earlier values are kept as labelled assumptions and tested across wide ranges.
+
+```{r}
+#| label: tbl-incident-data
+
+basis <- c(
+  AWS = "Posterior mean, no events", Azure = "Assumption", Equinix = "Assumption",
+  SWIFT = "Observed rate", Euroclear = "Observed rate"
+)
+stats |>
+  transmute(
+    Provider = provider, Tier = tier, Listed = n_listed, Qualifying = n,
+    `Observed rate` = round(lambda, 3),
+    `Exact 95% interval` = sprintf("%.2f to %.2f", lower, upper),
+    `Rate used` = map_chr(toupper(provider), \(x) {
+      if (x %in% c("AWS", "AZURE", "EQUINIX", "SWIFT", "EUROCLEAR")) {
+        sprintf("%.3f", par_get(p, paste0(x, "_LAMBDA")))
+      } else "Not modeled"
+    }),
+    Basis = coalesce(basis[provider], "Not modeled")
+  ) |>
+  house_table(caption = "Incidents in the window and the annual outage rate used. Source: data/*_incidents.csv. Tier A providers publish status feeds; Tier B records are reconstructed from public disclosures.")
+```
+
+The AWS rate uses a Gamma-Poisson posterior with a Jeffreys prior: (events + 0.5) / 3 years, or `r sprintf("%.3f", p[["AWS_LAMBDA"]])` with no events. Zero events in three years still allows a rate of about `r sprintf("%.1f", stats::qgamma(0.95, 1, 3))` per year at 95% one-sided confidence, so the sensitivity range extends to 1.0. Bloomberg has no collected incident data and is set by assumption.
+
+### Parameter table
+
+```{r}
+#| label: tbl-parameters
+
+params |>
+  mutate(
+    value = map_chr(value_numeric, \(x) format(signif(x, 8), big.mark = ",", scientific = FALSE, trim = TRUE)),
+    value = if_else(parameter_id %in% c("AS_OF_DATE", "MC_SEED"), as.character(value_numeric), value),
+    range = if_else(is.na(low), "", paste(format(low, scientific = FALSE, trim = TRUE, drop0trailing = TRUE), "to", format(high, scientific = FALSE, trim = TRUE, drop0trailing = TRUE)))
+  ) |>
+  mutate(uncertainty_note = coalesce(uncertainty_note, "")) |>
+  select(parameter_id, description, value, range, data_tier, source_citation, uncertainty_note) |>
+  house_table(
+    col.names = c("Parameter", "Description", "Value", "Tested range", "Basis", "Source", "Note"),
+    caption = "All model inputs, from data/parameters.csv. Empirical and derived values are computed from the incident files at render time. Ranges are tested in the sensitivity analysis on the Results page."
+  )
+```
+
+Outage duration is log-normal. With a median $P_{50}$ and 90th percentile $P_{90}$, $\mu = \ln P_{50}$ and $\sigma = (\ln P_{90} - \ln P_{50}) / z_{90}$, where $z_{90} \approx 1.282$. A floor of `r p[["SIGMA_FLOOR"]]` on $\sigma$ prevents near-fixed durations. Euroclear has one observation, so its $\sigma$ is set directly.
+
+## The Loss Model
+
+### What the loss measures
+
+The revenue loss is a proxy: the management fee accrued over the hours a service is down, €`r comma(p[["FIRM_AUM_EUR"]] / 1e9)` billion × `r p[["BLENDED_FEE_BPS"]]` basis points / `r comma(p[["HOURS_PER_YEAR"]])` hours = `r eur(bil_rate(p))` per hour. Fees accrue on assets under management and are not actually forgone during a short outage, so this stands in for interruption losses that the model does not estimate directly. It excludes trade errors and missed execution, settlement-fail penalties and buy-ins, compensation for late net asset values, overtime and vendor costs, and redemptions after a visible failure.
+
+### Frequency
+
+Each provider's number of outages in a year is Poisson. AWS, Azure and Equinix are linked by a Gaussian copula with latent correlation `r p[["COPULA_THETA"]]`, and SWIFT and Euroclear by one with `r p[["COPULA_THETA_SETTLEMENT"]]`. Both values are assumptions; no data here can calibrate them. The co-location at FR2 is the firm's own and does not make AWS and Azure depend on Equinix.
+
+The latent correlation is not the correlation between incident counts, which is much weaker at these low rates.
+
+```{r}
+#| label: tbl-induced-correlation
+
+thetas <- sort(unique(c(0, p[["COPULA_THETA"]], 0.5, 0.7)))
+tibble(
+  `Latent correlation` = thetas,
+  `AWS and Azure counts` = map_dbl(thetas, induced_count_correlation,
+    lambda_a = p[["AWS_LAMBDA"]], lambda_b = par_get(p, "AZURE_LAMBDA"), p = p),
+  `SWIFT and Euroclear counts` = map_dbl(thetas, induced_count_correlation,
+    lambda_a = p[["SWIFT_LAMBDA"]], lambda_b = p[["EUROCLEAR_LAMBDA"]], p = p)
+) |>
+  house_table(digits = 2, caption = "Correlation of annual incident counts implied by each latent correlation, at the rates used.")
+```
+
+### Propagation and revenue
+
+An outage impairs every first-tier service that depends on the provider, directly or through a vendor. The firm's revenue is charged **once per incident**, however many services are down: the full rate if any is a critical or important function (CIF), and `r pct(p[["NONCIF_WEIGHT"]])` of it otherwise. Hours that fall inside the business-day settlement window (`r sprintf("%02d:00", as.integer(p[["WINDOW_START_H"]]))` to 17:30 CET) are weighted `r p[["SETTLEMENT_MULT"]]` times. Outages at different providers are not checked for overlap in time.
+
+An alternative rule, used as a sensitivity, gives each service a share of revenue (summing to 1) and charges the sum of the impaired shares. This makes losing two services at once worse than losing one.
+
+### Major incidents
+
+Under Delegated Regulation (EU) 2024/1772, an incident is major if it affects critical services and either meets the data-loss threshold or meets two or more other materiality thresholds. The model applies four of them: downtime over `r p[["DOWNTIME_THRESHOLD_H"]]` hours for a service supporting a CIF (or duration over `r p[["DURATION_THRESHOLD_H"]]` hours); economic impact over `r eur(p[["ECON_THRESHOLD_EUR"]])` (lost revenue plus a fixed response cost of `r eur(p[["RESPONSE_FIXED_COST"]])`); clients or counterparts (assumed probability `r pct(p[["P_CLIENT_THRESHOLD"]])`); and two or more Member States (`r pct(p[["P_GEO_SPREAD"]])`, or `r pct(p[["P_GEO_SPREAD_FMI"]])` for SWIFT and Euroclear). Data loss, reputational impact and recurring incidents are not modeled.
+
+Each major incident draws one handling cost, log-normal with median `r eur(p[["REGULATORY_COST_P50"]])` and 90th percentile `r eur(p[["REGULATORY_COST_P90"]])`.
+
+### Comparison models
+
+- **Register-naive:** the two sub-outsourced links are removed. The trading and reporting platforms fail on their own, at the same rate as their host, and nothing is correlated. Each service fails as often as before; only the dependence changes.
+- **Common shock:** instead of the copula, a regional or network event (`r p[["REGIONAL_SHOCK_LAMBDA"]]` per year) can take down AWS, Azure and Equinix together, each with probability `r pct(p[["REGIONAL_SHOCK_P_AWS"]])`. When two or more fail at once, duration is multiplied by `r p[["SIMULTANEITY_DUR_MULT"]]`. Each provider's overall outage rate is unchanged.
+
+All scenarios reuse the same random numbers, so differences between them come from the assumptions rather than sampling noise, apart from the extra independent vendors in the Register-naive model. The code is in `R/model.R`, with tests in `tests/`.
+
+## References
+
+**\[1\]** European Supervisory Authorities (EBA, EIOPA, ESMA). *List of designated critical ICT third-party service providers*, 18 November 2025. <https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf>
+
+**\[2\]** *Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA).* <https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng>
+
+**\[3\]** *Commission Delegated Regulation (EU) 2025/532 (RTS on subcontracting).* <https://eur-lex.europa.eu/eli/reg_del/2025/532/oj/eng>
+
+**\[4\]** *Commission Delegated Regulation (EU) 2024/1772 (classification of ICT-related incidents).* <https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj/eng>
+
+**\[5\]** European Central Bank. *TARGET Services incident of 27 February 2025: post-mortem report*, November 2025. <https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.miptopical251107.en.pdf>
+
+**\[6\]** The Trade News. *European trade settlement outage resolved*, 2025. <https://www.thetradenews.com/european-trade-settlement-outage-resolved-after-incident-reverberates-through-market-on-thursday/>
+
+**\[7\]** SWIFT. *Swift operational update*, 18 July 2024. <https://www.swift.com/news-events/news/swift-operational-update>
+
+**\[8\]** Data Center Knowledge. *Equinix: London data center outage affected clients without "redundant connections"*, 21 January 2017. <https://www.datacenterknowledge.com/outages/equinix-london-data-center-outage-affected-clients-without-redundant-connections->

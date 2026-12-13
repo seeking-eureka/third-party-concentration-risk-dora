@@ -299,7 +299,7 @@ g_tidy <- as_tbl_graph(g) |>
 ggraph(g_tidy, layout = "sugiyama") +
   geom_edge_link(aes(color = criticality_label, linetype = link),
     arrow = arrow(length = unit(3, "mm"), type = "closed"),
-    end_cap = circle(12, "mm"), linewidth = 0.7) +
+    end_cap = circle(14, "mm"), linewidth = 0.7) +
   geom_node_point(aes(fill = role), shape = 21, color = "white", size = 9) +
   geom_node_label(aes(label = name), nudge_y = 0.17, size = 3.4, fontface = "bold", fill = "#FEFEFA") +
   scale_fill_manual(values = setNames(c("#D9D9D9", "#003366", "#B8860B", "#4169E1"), roles), name = NULL) +

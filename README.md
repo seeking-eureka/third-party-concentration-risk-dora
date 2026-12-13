@@ -5,21 +5,21 @@
 
 **Author:** Patrick Lefler
 
-**Published:** 2026-05-27
+**Published:** 2026-05-07
 
-**Rendered:** https://patrick-lefler.github.io/rQuarto_quantifying_third-party_concentration_risk_under_dora_2026-05-27/
+**Rendered:** http://seeking-eureka.com/third-party-concentration-risk-dora/
 
 ---
 
 ## Introduction
 
-A network-based VaR model that quantifies ICT third-party concentration risk under DORA Article 28, calibrated to the ESAs' 19 designated Critical ICT Third-Party Providers (November 2025). The model shows that 8 vendor entries in a representative firm's Register of Information collapse to 5 independent failure domains — a structural finding the Register's concentration flags cannot express — and converts that structure into an annualized business interruption loss distribution in euros.
+A dependency-graph loss model for ICT third-party concentration risk under DORA Article 29. It maps a representative €35B AUM EU asset manager's dependencies, including sub-outsourced links, and simulates lost fee revenue and incident-handling cost. The perimeter is mapped against the European Supervisory Authorities' list of 19 Critical ICT Third-Party Providers (18 November 2025). The loss model covers the listed providers in the firm's graph (AWS, Azure, Equinix, Bloomberg) plus SWIFT and Euroclear, which are critical infrastructures outside that regime.
 
 ---
 
 ## Overview
 
-The model constructs a directed ICT dependency graph for a €35B AUM EU-domiciled UCITS and AIF asset manager, mapping both direct contractual relationships and sub-outsourcing chains as required by DORA RTS 2025/532. Outage frequency distributions are parameterized from 36-month public incident histories of Tier A providers (AWS, Azure, GCP, Equinix, SAP Cloud, Salesforce EU) and manually reconstructed incident logs for Tier B providers (SWIFT, Euroclear, Clearstream). A Gaussian copula captures correlated failures within the cloud infrastructure cluster (AWS, Azure, Equinix) and the settlement cluster (SWIFT, Euroclear). A frequency–severity Monte Carlo over 100,000 trials produces a full annualized business interruption loss (BIL) distribution, decomposed into direct revenue impact and DORA Article 19 regulatory notification costs. The gap between the naive independent-vendor VaR and the correlated network VaR is the quantitative cost of treating the Register as a sufficient risk management tool.
+Annual outage counts per provider are Poisson, linked by a Gaussian copula. Each outage is propagated through the graph, revenue is charged once per incident, and incidents meeting the Delegated Regulation (EU) 2024/1772 thresholds add a handling cost. A Register-naive counterfactual and a common-shock model are run on the same random numbers. Most inputs are assumptions; every one is labelled in `data/parameters.csv`.
 
 ---
 
@@ -30,8 +30,9 @@ The model constructs a directed ICT dependency graph for a €35B AUM EU-domicil
 | **Language** | R |
 | **Framework** | [Quarto](https://quarto.org/) |
 | **Network modeling** | `igraph`, `tidygraph`, `ggraph` |
-| **Simulation** | `copula` |
-| **Visualization** | `ggplot2`, `plotly`, `patchwork` |
+| **Simulation** | Vectorized frequency–severity Monte Carlo in base R (`R/model.R`) |
+| **Visualization** | `ggplot2` |
+| **Environment and tests** | `renv`, `testthat` |
 | **Tables** | `kableExtra` |
 | **Output** | Self-contained HTML (`embed-resources: true`) |
 
@@ -40,80 +41,48 @@ The model constructs a directed ICT dependency graph for a €35B AUM EU-domicil
 ## Repository Structure
 
 ```
-dora-concentration-risk/
+├── R/model.R                  # Parameters, incident statistics, simulator
 ├── data/
-│   ├── aws_incidents.csv          # Tier A — AWS EU RSS feed (0 rows, quiet window)
-│   ├── azure_incidents.csv        # Tier A — Azure Atom feed + PPIR seed rows
-│   ├── gcp_incidents.csv          # Tier A — GCP incidents.json
-│   ├── equinix_incidents.csv      # Tier A — Equinix Statuspage seed rows
-│   ├── sap_incidents.csv          # Tier A — SAP Trust Center seed rows
-│   ├── salesforce_incidents.csv   # Tier A — Salesforce Trust API
-│   ├── swift_incidents.csv        # Tier B — swift.com disclosures
-│   ├── euroclear_incidents.csv    # Tier B — ECB FMI oversight reports
-│   ├── clearstream_incidents.csv  # Tier B — Bundesbank payment oversight reports
-│   ├── dependency_graph.csv       # ICT edge list — source of truth for graph
-│   ├── parameters.csv             # All simulation parameters — single source of truth
-│   ├── graph.rds                  # Pre-built igraph object for index.qmd
-│   ├── node_attributes.csv        # Node metadata for ggraph visualisation
-│   ├── failure_domains.csv        # Failure domain analysis output
-│   └── ctpp_impact.csv            # CTPP impact set for concentration decomposition
-├── scripts/
-│   ├── fetch_incidents.R          # Pulls and caches Tier A incident histories
-│   ├── validate_incidents.R       # Validates all incident CSVs; gates index.qmd
-│   └── build_graph.R              # Constructs igraph object; computes failure domains
-├── _brand.yml                     # Brand configuration
-├── _quarto.yml                    # Project-level Quarto configuration
-├── INSTRUCTIONS.md                # Project standards and model specification
-└── index.qmd                      # Main Quarto entry point
+│   ├── *_incidents.csv        # Incident records with verification flags
+│   ├── ctpp_list_2025-11-18.csv
+│   ├── parameters.csv         # All model inputs
+│   └── dependency_graph.csv, graph.rds, node_attributes.csv,
+│       failure_domains.csv, ctpp_impact.csv   # Built by build_graph.R
+├── scripts/                   # fetch, validate, build graph, update README
+├── tests/                     # testthat
+├── results/summary.json       # Headline numbers, written by the render
+├── docs/index.html            # Published page
+├── index.qmd
+├── run_all.R
+└── renv.lock
 ```
 
 ---
 
 ## Methodology
 
-**Data pipeline.** Incident histories are collected via three mechanisms: live JSON and RSS feeds for hyperscale cloud providers (Tier A), manual reconstruction from ECB and Bundesbank annual oversight reports and trade press for financial infrastructure providers (Tier B), and structured assumptions with documented rationale for providers with no public incident disclosure (structured). Every parameter is traceable to a named source in `data/parameters.csv`.
-
-**Graph construction.** The ICT dependency graph is built as a directed acyclic graph in `igraph`, with edges pointing from the dependent node toward the dependency. Sub-outsourcing chains — TradeSaaS depending on AWS, the regulatory reporting platform depending on Azure — are encoded as second-tier edges, making the hidden CTPP dependencies visible in the graph structure and propagating correctly through the simulation.
-
-**Simulation.** Three sequential layers convert the dependency graph into a loss distribution. The frequency layer draws correlated Poisson outage counts per CTPP using a Gaussian copula. The propagation layer traverses the reversed graph from each affected CTPP to identify all impaired firm services, using `igraph::subcomponent()` for performance at 100,000 trials. The severity layer applies log-normal duration draws, a settlement-window timing multiplier, and a DORA Article 19 regulatory cost layer to produce per-incident BIL in euros.
+See the rendered page. The loss is a proxy (fee revenue over outage hours plus handling cost), not a full estimate of interruption cost.
 
 ---
 
 ## Key Findings
 
-> [To be completed after confirmed clean build. Three findings, each one sentence, each including a specific number from the rendered output.]
->
-> Candidate findings based on model structure:
-> - The firm's 8-vendor Register of Information collapses to 5 independent failure domains, a 1.6× concentration ratio the Register's vendor count cannot express.
-> - The VaR 99 under the correlated base case (θ = 0.35) is €X.XM — approximately X.Xx the naive independent-vendor estimate, quantifying the cost of treating the Register as sufficient.
-> - AWS is the single largest VaR 99 contributor (€X.XM), driven by the sub-outsourced TradeSaaS dependency that doubles its failure domain's service impact without appearing as a concentration flag in the Register.
+<!-- findings:start -->
+- The 8 first-tier dependencies form 6 failure domains. Base-case annual loss: mean €0.89M, VaR 95 €2.40M, VaR 99 €3.49M.
+- Shared hosting changes VaR 99 by −€0.10M against a model that treats each Register entry as independent; assumed correlation changes it by +€0.23M.
+- Incident handling and regulatory cost make up 76% of losses in the worst 1% of years.
+- The result rests mainly on assumptions: only 2 incidents qualify, and moving `REGULATORY_COST_P90` across its range takes VaR 99 from €2.41M to €9.08M.
+<!-- findings:end -->
 
 ---
 
-## Script Execution Order
+## How to Rebuild
 
-Run in sequence before rendering `index.qmd`:
-
-```r
-# 1. Pull Tier A incident histories
-source("scripts/fetch_incidents.R")
-
-# 2. Manually complete Tier B CSVs:
-#    data/swift_incidents.csv
-#    data/euroclear_incidents.csv
-#    data/clearstream_incidents.csv
-
-# 3. Validate all incident data — resolve all FAILs before proceeding
-source("scripts/validate_incidents.R")
-
-# 4. Build dependency graph and compute failure domains
-source("scripts/build_graph.R")
-
-# 5. Populate data/parameters.csv using lambda estimates
-#    from validate_incidents.R output
-
-# 6. Render
-quarto render index.qmd
+```sh
+git clone https://github.com/seeking-eureka/third-party-concentration-risk-dora.git
+cd third-party-concentration-risk-dora
+Rscript -e 'renv::restore()'
+Rscript run_all.R
 ```
 
 ---
@@ -129,15 +98,15 @@ quarto render index.qmd
 | SAP Cloud | api.status.sap.com / SAP Trust Center | A |
 | Salesforce EU | api.status.salesforce.com/v1/incidents | A |
 | SWIFT | swift.com public disclosures | B |
-| Euroclear | ECB annual FMI oversight reports | B |
-| Clearstream | Deutsche Bundesbank payment oversight reports | B |
+| Euroclear | ECB post-mortem of the February 2025 T2S incident; trade press | B |
+| Clearstream | Same T2S incident (not modeled) | B |
 | CTPP list | ESAs Joint Oversight Committee, 18 November 2025 | Reference |
 
 ---
 
 ## License
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+This project is licensed under the MIT License. See `LICENSE.md` for details.
 
 ---
 

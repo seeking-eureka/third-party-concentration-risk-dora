@@ -1,5 +1,7 @@
 project:
-  title: "rQuarto_operational_resislience-quantifying_third_party_concentration_risk"
+  title: "rQuarto_operational_resilience-quantifying_third_party_concentration_risk"
+  output-dir: docs
+  render:
+    - index.qmd
 
 editor: visual
-

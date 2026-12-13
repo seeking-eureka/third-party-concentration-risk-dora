@@ -1,5 +1,7 @@
 # Operational Resilience: Quantifying Third-Party ICT Concentration Risk Under DORA — Project Instructions
 
+> **Correction notice (2026-12-12).** Parts of this specification are superseded by the critical review: see `CHANGELOG.md`. In particular the revenue rate is €14,983 per hour, there are 6 failure domains, the simulator is `R/model.R` (frequency–severity Monte Carlo, static ggplot2), the major-incident test follows Delegated Regulation (EU) 2024/1772, and there is no `_brand.yml` or abstract.
+
 ## 1. Project Overview
 
 - **Short description:** A network-based loss model that converts ICT third-party concentration risk from a regulatory disclosure exercise into a financially quantified Value-at-Risk figure for a mid-market EU asset manager, mapped against the ESAs' November 2025 list of designated Critical ICT Third-Party Providers.
@@ -137,7 +139,6 @@ knitr:
 
 ## 5. Brand and Theme Configuration
 
-- Confirm `_brand.yml` is present in root before render.
 
 **`_brand.yml` color block:**
 
@@ -417,7 +418,6 @@ All standards from the project template apply without modification. Project-spec
 ## 12. Deliverables Checklist
 
 - [ ] `index.qmd` — primary rendered document
-- [ ] `_brand.yml` — confirmed in root
 - [ ] `scripts/fetch_incidents.R` — Tier A data pipeline, confirmed running
 - [ ] `scripts/build_graph.R` — dependency graph construction, confirmed running
 - [ ] `data/parameters.csv` — all rows populated, all sources cited

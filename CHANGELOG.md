@@ -52,3 +52,12 @@ Fix-list task IDs from the 2026-12-12 critical review.
 - **T6.9** Settlement window is business days only and applied to the share of each outage inside it.
 - The unused SAP and Salesforce parameter rows were removed (their incident files remain).
 - `data/azure_manual_seed.csv` (a duplicate of the Azure incidents) was deleted; `fetch_incidents.R` now writes to `data/raw/` so it cannot overwrite curated files.
+
+## Phase 7: document, README and consistency
+- **T7.1** Result numbers are inline R; README findings are written from `results/summary.json` by `scripts/update_readme.R`.
+- **T7.2** VaR is unconditional everywhere. **T7.3, T7.4** Findings and captions rewritten from the new output; the render stops if the stated directions no longer hold.
+- **T7.5** README rewritten; live link fixed. **T7.6** `_quarto.yml` title fixed; `_brand.yml` references removed or superseded. **T7.7** Limitations section added.
+
+## Phase 8: repository hygiene
+- **T8.1** Removed temp files, stray HTML and `_files/` folders. **T8.2** `output-dir: docs`; root `index.html` deleted (Pages serves `main:/docs`).
+- **T8.3** `.gitignore` extended. **T8.4** `run_all.R`. **T8.5** `testthat` tests; the optional GitHub Actions workflow was skipped.

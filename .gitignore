@@ -10,3 +10,4 @@ temp*
 .Rhistory
 .RData
 renv/library/
+data/raw/
